@@ -1,6 +1,6 @@
 import hashlib
 import hmac
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import HTTPException, Request
 
@@ -14,7 +14,7 @@ async def _signing(request: Request):
     if not signature or not timestamp:
         raise HTTPException(status_code=401, detail="Missing signature or timestamp")
 
-    current_time = datetime.now(timezone.utc).timestamp() * 1000
+    current_time = datetime.now(UTC).timestamp() * 1000
     if abs(current_time - float(timestamp)) > settings.timestamp_signing_threshold:
         raise HTTPException(status_code=401, detail="Timestamp expired")
 

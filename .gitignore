@@ -9,6 +9,7 @@ wheels/
 # Python test files
 .coverage
 coverage.xml
+htmlcov/
 .pytest_cache
 
 # Virtual environments

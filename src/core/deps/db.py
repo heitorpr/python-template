@@ -7,7 +7,7 @@ from src.core.db import AsyncSessionLocal
 """Dependency for getting a database session."""
 
 
-async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
+async def get_db_session() -> AsyncGenerator[AsyncSession]:
     async with AsyncSessionLocal() as session:
         try:
             yield session

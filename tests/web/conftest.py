@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -32,7 +32,7 @@ async def override_db_session(db_session):
 @pytest.fixture()
 def auth_headers():
     def _auth_headers(method: str, body: dict):
-        timestamp = str(datetime.now(timezone.utc).timestamp() * 1000)
+        timestamp = str(datetime.now(UTC).timestamp() * 1000)
         str_body = json.dumps(body, separators=(",", ":")) if body else ""
         signature = generate_signature(method, str_body, timestamp, settings.secret_key)
 

@@ -2,9 +2,8 @@ import pytest
 from pydantic import PostgresDsn
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlmodel import SQLModel
-from testcontainers.postgres import PostgresContainer
+from testcontainers.community.postgres import PostgresContainer
 
-# ruff: noqa: F403
 # sonarignore: python:S2208
 from src.domain.models import *
 from src.domain.models.hero import HeroCreate
