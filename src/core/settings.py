@@ -11,7 +11,6 @@ class Settings(BaseSettings):
         env_ignore_empty=True,
         case_sensitive=False,
         populate_by_name=True,
-        alias_generator=str.upper,
     )
 
     # Database

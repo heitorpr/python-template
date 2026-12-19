@@ -6,7 +6,6 @@ from sqlmodel import SQLModel
 
 from src.core.settings import settings
 
-# ruff: noqa: F403
 # sonarignore: python:S2208
 from src.domain.models import *
 

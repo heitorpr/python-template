@@ -1,79 +1,88 @@
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=heitorpr_python-template&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=heitorpr_python-template)
 
-# setup uv
+# Python Template
+
+FastAPI + SQLModel + PostgreSQL project template, with tests, migrations, monitoring and a Makefile for everyday development.
+
+## Prerequisites
+
+- [uv](https://docs.astral.sh/uv/)
+- Docker + Docker Compose
 
 ```shell
+# install uv
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # windows
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-# setup venv
+## Commands
+
+All day-to-day tasks are driven by the `Makefile`. Run `make help` (or just `make`) to list them.
+
+| Command          | What it does                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| `make setup`     | Creates the virtual environment and installs all dependencies (Python version comes from `.python-version`) |
+| `make lint`      | Runs all quality checks: `ruff check`, `ruff format --check` and `pyright`          |
+| `make lint-fix`  | Auto-fixes lint issues with `ruff check --fix` and formats the code with `ruff format` |
+| `make start`     | Builds the images and starts the stack (app + database) in the background           |
+| `make stop`      | Stops and removes the stack, including the debug-profile services (Prometheus, Grafana, pgAdmin) |
+| `make status`    | Shows the status of the running services                                            |
+| `make logs`      | Follows the logs of all services (shows the last 100 lines and tails)               |
+| `make test`      | Runs the test suite. Coverage is measured and the run **fails if coverage drops below 90%** |
+| `make test-coverage` | Runs the test suite and generates an HTML coverage report at `htmlcov/index.html` |
+| `make shell`     | Opens a shell inside the running app container                                      |
+
+## Typical workflow
 
 ```shell
-uv venv
-
-# windows
-.\.venv\Scripts\activate.ps1
-
-#linux
-source .venv/bin/activate
-
-uv sync
+make setup      # once, per machine
+make start      # build + run the app with its database
+make test       # run the test suite (coverage >= 90% enforced)
+make lint       # verify code quality before committing
+make stop       # tear everything down
 ```
 
-# build image
+## Additional tasks
+
+### Build the production image locally
 
 ```shell
 docker build --target=production . -t python_template
 ```
 
-# run project
+### Run with the debug tooling
+
+Prometheus (`:9090`), Grafana (`:3001`, admin/admin) and pgAdmin (`:5050`) are available behind compose profiles:
 
 ```shell
-docker compose up -d --build
-
-# remove project
-docker compose --profile '*' down
-
-# run project with debug
 docker compose --profile 'debug' up -d --build
 ```
 
-# migrations
+### Migrations
 
 ```shell
 # run migrations
 docker compose exec -it app alembic upgrade head
 
-# create migrations
+# create a migration
 docker compose exec -it app alembic revision --autogenerate -m "my awesome comment"
 ```
 
-# lint and format
+### Pre-commit hooks
 
 ```shell
-# verify and fix linting issues
-ruff check . --fix
-
-# format all files
-ruff format .
+uv run pre-commit install -f
+uv run pre-commit install --hook-type commit-msg
 ```
 
-# setup pre-commit
+### Load testing
 
 ```shell
-pre-commit install -f
-pre-commit install --hook-type commit-msg
+uv run locust -f scripts/locust/locustfile.py
 ```
 
-# tests
+## Testing
 
-```shell
-# Run all tests
-pytest
-
-# Run stress tests
-locust -f .\scripts\locust\locustfile.py
-```
+The suite runs against real Postgres instances provided by [testcontainers](https://testcontainers.com/), so Docker must be running. Coverage of `src/` is reported on every run and the test execution fails when it falls below **90%** (`--cov-fail-under=90` in `pyproject.toml`).

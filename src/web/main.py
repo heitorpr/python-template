@@ -2,16 +2,17 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware import Middleware
-from fastapi.responses import ORJSONResponse
+from fastapi.responses import JSONResponse
 from prometheus_fastapi_instrumentator import Instrumentator
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.core.db import async_engine
 from src.core.settings import settings
 from src.web.api import api_router
+from src.web.api.routes.app import health_check
 from src.web.api.signing import signing
 
-EXCLUDED_PATHS = {"/docs", "/redoc", "/openapi.json", "/metrics"}
+EXCLUDED_PATHS = {"/docs", "/redoc", "/openapi.json", "/metrics", "/health"}
 
 
 class SignatureMiddleware(BaseHTTPMiddleware):
@@ -22,7 +23,7 @@ class SignatureMiddleware(BaseHTTPMiddleware):
         try:
             await signing(request)
         except HTTPException as error:
-            return ORJSONResponse(
+            return JSONResponse(
                 status_code=error.status_code,
                 content={"detail": error.detail},
             )
@@ -39,12 +40,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    default_response_class=ORJSONResponse,
     lifespan=lifespan,
     middleware=[Middleware(SignatureMiddleware)],
 )
 
 app.include_router(api_router, prefix="/api")
+# Unauthenticated liveness probe for external healthcheckers (same check as /api/healthz)
+app.add_api_route("/health", health_check, methods=["GET"])
 
 prometheus_inst = Instrumentator(
     should_group_status_codes=False,

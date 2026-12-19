@@ -3,40 +3,39 @@ name = "python-template"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
-    "alembic>=1.15.1",
-    "asyncpg>=0.30.0",
-    "fastapi[standard]>=0.115.11",
-    "orjson>=3.10.16",
-    "prometheus-fastapi-instrumentator>=7.1.0",
-    "psycopg[binary]>=3.2.6",
-    "pydantic>=2.10.6",
-    "pydantic-settings>=2.8.1",
-    "sqlalchemy[asyncio]>=2.0.39",
-    "sqlmodel>=0.0.24",
-    "uuid6>=2024.7.10",
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi[standard]>=0.168.3",
+    "prometheus-fastapi-instrumentator>=8.1.1",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "sqlmodel>=0.0.51",
+    "uuid6>=2025.0.1",
 ]
 
 [dependency-groups]
 dev = [
-    "faker>=37.1.0",
-    "locust>=2.33.2",
-    "pre-commit>=4.2.0",
-    "pyright>=1.1.398",
-    "pytest>=8.3.5",
-    "pytest-asyncio>=0.25.3",
-    "pytest-cov>=6.0.0",
-    "pytest-mock>=3.14.0",
-    "ruff>=0.11.2",
-    "testcontainers[postgres]>=4.9.2",
+    "faker>=40.83.0",
+    "locust>=2.48.0",
+    "pre-commit>=4.7.0",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
+    "ruff>=0.17.8",
+    "testcontainers[postgres]>=4.15.0",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = "src"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
-addopts = "--cov=src --cov-report=term-missing --cov-report=xml"
+addopts = "--cov=src --cov-report=term-missing --cov-report=xml --cov-fail-under=90"
 testpaths = ["tests"]
 
 [tool.ruff]
@@ -45,6 +44,10 @@ line-length = 99
 
 [tool.ruff.lint]
 extend-select = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's `Depends` in parameter defaults is the idiomatic dependency-injection pattern.
+extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.pyright]
 reportMissingImports = "error"
