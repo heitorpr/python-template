@@ -1,5 +1,5 @@
-## ------------------------------- Builder Stage ------------------------------ ## 
-FROM python:3.13-bookworm AS builder
+## ------------------------------- Builder Stage ------------------------------ ##
+FROM python:3.15-bookworm AS builder
 
 RUN apt-get update && apt-get install --no-install-recommends -y \
         build-essential && \
@@ -19,7 +19,7 @@ COPY ./pyproject.toml .
 RUN uv sync
 
 ## ------------------------------- Production Stage ------------------------------ ##
-FROM python:3.13-slim-bookworm AS production
+FROM python:3.15-slim-bookworm AS production
 
 RUN useradd --create-home appuser
 USER appuser
@@ -38,7 +38,3 @@ EXPOSE $PORT
 
 # Start the application with Uvicorn in production mode, using environment variable references
 CMD ["uvicorn", "src.web.main:app", "--log-level", "info", "--host", "0.0.0.0" , "--port", "8000"]
-
-
-
-

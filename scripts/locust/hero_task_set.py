@@ -1,6 +1,6 @@
 import json
 import random
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from faker import Faker
 from locust import TaskSet, task
@@ -12,7 +12,7 @@ faker = Faker()
 
 
 def get_headers(method: str, body: str) -> dict:
-    timestamp = str(datetime.now(timezone.utc).timestamp() * 1000)
+    timestamp = str(datetime.now(UTC).timestamp() * 1000)
     signature = generate_signature(method, body, timestamp, settings.secret_key)
 
     return {
