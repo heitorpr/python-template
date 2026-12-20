@@ -1,11 +1,9 @@
 from uuid import UUID
 
 from fastapi import APIRouter, status
-from sqlalchemy.exc import IntegrityError
 
 from src.core.api.problems import problem_responses
 from src.core.deps import TeamServiceDep
-from src.domain.exceptions import TeamAlreadyExistsError
 from src.domain.models.team import TeamCreate as DomainTeamCreate
 from src.domain.models.team import TeamUpdate as DomainTeamUpdate
 from src.schemas.hero import HeroPublic
@@ -28,13 +26,8 @@ router = APIRouter()
     ),
 )
 async def create_team(team_create: TeamCreate, service: TeamServiceDep):
-    try:
-        team = await service.create_team(
-            DomainTeamCreate(**team_create.model_dump(exclude_unset=True))
-        )
-        return TeamPublic(**team.model_dump())
-    except IntegrityError as error:
-        raise TeamAlreadyExistsError() from error
+    team = await service.create_team(DomainTeamCreate(**team_create.model_dump(exclude_unset=True)))
+    return TeamPublic(**team.model_dump())
 
 
 @router.get(

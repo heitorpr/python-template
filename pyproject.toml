@@ -78,7 +78,8 @@ banned-api = { "unittest.mock" = { msg = "Use the pytest-mock mocker fixture." }
 # dummy fixture values (e.g. a hero's "secret_name" field), not real secrets (S105/S106).
 "tests/**" = ["S101", "S105", "S106"]
 # Exception names are pinned by the existing test suite and public contract.
-"src/domain/repositories/exceptions.py" = ["N818"]
+"src/domain/models/hero.py" = ["N818"]
+"src/domain/models/team.py" = ["N818"]
 
 [tool.pyright]
 include = ["src", "tests"]

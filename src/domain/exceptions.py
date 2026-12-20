@@ -1,19 +1,18 @@
-"""Domain rule violations.
+"""Public home of the domain's rule violations.
 
-These exceptions carry the domain meaning of a failure. They know nothing
-about HTTP; the transport layer maps them to status codes and responses.
+The concrete errors live next to the aggregate they protect, in
+``src.domain.models``; they are re-exported here so callers can import them
+from one stable path.
 """
 
+from src.domain.models.errors import DomainError
+from src.domain.models.hero import HeroAlreadyExistsError, NoHeroFound
+from src.domain.models.team import NoTeamFound, TeamAlreadyExistsError
 
-class DomainError(Exception):
-    """Base class for domain rule violations."""
-
-
-class HeroAlreadyExistsError(DomainError):
-    def __init__(self) -> None:
-        super().__init__("Hero already exists")
-
-
-class TeamAlreadyExistsError(DomainError):
-    def __init__(self) -> None:
-        super().__init__("Team already exists")
+__all__ = [
+    "DomainError",
+    "HeroAlreadyExistsError",
+    "NoHeroFound",
+    "NoTeamFound",
+    "TeamAlreadyExistsError",
+]

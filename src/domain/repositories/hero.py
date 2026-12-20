@@ -1,11 +1,11 @@
 from uuid import UUID
 
-from sqlalchemy.exc import NoResultFound
+from sqlalchemy.exc import IntegrityError, NoResultFound
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
 from src.domain.models import Hero, Team
-from src.domain.models.hero import HeroCreate, HeroUpdate
+from src.domain.models.hero import HeroAlreadyExistsError, HeroCreate, HeroUpdate
 from src.domain.repositories.exceptions import NoHeroFound
 
 
@@ -20,7 +20,10 @@ class HeroRepository:
         )
 
         self.session.add(hero)
-        await self.session.flush()
+        try:
+            await self.session.flush()
+        except IntegrityError as error:
+            raise HeroAlreadyExistsError() from error
 
         return hero
 
@@ -46,7 +49,10 @@ class HeroRepository:
             hero.team_id = team.id
 
         self.session.add(hero)
-        await self.session.flush()
+        try:
+            await self.session.flush()
+        except IntegrityError as error:
+            raise HeroAlreadyExistsError() from error
         return hero
 
     async def delete(self, hero: Hero) -> None:

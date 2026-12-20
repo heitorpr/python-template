@@ -1,10 +1,9 @@
 import pytest
 from fastapi import status
-from sqlalchemy.exc import IntegrityError
 from uuid6 import uuid7
 
 from src.domain.models.hero import HeroUpdate
-from src.domain.models.team import TeamPublic, TeamUpdate
+from src.domain.models.team import TeamAlreadyExistsError, TeamPublic, TeamUpdate
 from src.domain.repositories.exceptions import NoTeamFound
 from src.web.deps.services import get_team_service
 from src.web.main import app
@@ -113,9 +112,7 @@ async def test_create_team_integrity_error(
     client, team_create, auth_headers, mocker, assert_problem
 ):
     service_mock = mocker.MagicMock(TeamService)
-    service_mock.create_team.side_effect = IntegrityError(
-        statement="insert into teams ...", params=None, orig=Exception()
-    )
+    service_mock.create_team.side_effect = TeamAlreadyExistsError()
 
     def _override():
         return service_mock

@@ -1,7 +1,6 @@
 import pytest
-from sqlalchemy.exc import IntegrityError
 
-from src.domain.models.hero import HeroUpdate
+from src.domain.models.hero import HeroAlreadyExistsError, HeroCreate, HeroUpdate
 from src.domain.repositories.exceptions import NoHeroFound
 from src.domain.repositories.hero import HeroRepository
 
@@ -47,8 +46,19 @@ async def test_create_hero_unique_secret_name(db_session, hero_create):
 
     await repository.create(hero_create)
 
-    with pytest.raises(IntegrityError):
+    with pytest.raises(HeroAlreadyExistsError):
         await repository.create(hero_create)
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_update_hero_unique_secret_name(db_session, hero):
+    repository = HeroRepository(session=db_session)
+    other = await repository.create(
+        HeroCreate(name="Other Hero", secret_name="Other Secret Name", age=30)
+    )
+
+    with pytest.raises(HeroAlreadyExistsError):
+        await repository.update(hero, HeroUpdate(secret_name=other.secret_name))
 
 
 @pytest.mark.asyncio(loop_scope="session")

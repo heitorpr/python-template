@@ -1,8 +1,7 @@
 import pytest
-from sqlalchemy.exc import IntegrityError
 
 from src.domain.models.hero import HeroUpdate
-from src.domain.models.team import TeamUpdate
+from src.domain.models.team import TeamAlreadyExistsError, TeamCreate, TeamUpdate
 from src.domain.repositories import HeroRepository, TeamRepository
 from src.domain.repositories.exceptions import NoTeamFound
 
@@ -48,8 +47,19 @@ async def test_create_team_unique_name(db_session, team_create):
 
     await repository.create(team_create)
 
-    with pytest.raises(IntegrityError):
+    with pytest.raises(TeamAlreadyExistsError):
         await repository.create(team_create)
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_update_team_unique_name(db_session, team):
+    repository = TeamRepository(session=db_session)
+    other = await repository.create(
+        TeamCreate(name="Other Team", headquarters="Other Headquarters")
+    )
+
+    with pytest.raises(TeamAlreadyExistsError):
+        await repository.update(team, TeamUpdate(name=other.name))
 
 
 @pytest.mark.asyncio(loop_scope="session")

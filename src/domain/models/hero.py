@@ -3,6 +3,19 @@ from uuid import UUID
 from sqlmodel import Field, SQLModel
 from uuid6 import uuid7
 
+from src.domain.models.errors import DomainError
+
+
+class NoHeroFound(DomainError):
+    """Raised when the requested hero does not exist."""
+
+
+class HeroAlreadyExistsError(DomainError):
+    """Raised when a hero with the same identity already exists."""
+
+    def __init__(self) -> None:
+        super().__init__("Hero already exists")
+
 
 class HeroBase(SQLModel):
     name: str = Field(title="Hero name")

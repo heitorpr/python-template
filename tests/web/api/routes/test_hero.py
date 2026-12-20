@@ -1,9 +1,8 @@
 import pytest
 from fastapi import status
-from sqlalchemy.exc import IntegrityError
 from uuid6 import uuid7
 
-from src.domain.models.hero import HeroPublic, HeroUpdate
+from src.domain.models.hero import HeroAlreadyExistsError, HeroPublic, HeroUpdate
 from src.domain.repositories.exceptions import NoHeroFound, NoTeamFound
 from src.web.deps.services import get_hero_service
 from src.web.main import app
@@ -108,9 +107,7 @@ async def test_create_hero_integrity_error(
     client, hero_create, auth_headers, mocker, assert_problem
 ):
     service_mock = mocker.MagicMock(HeroService)
-    service_mock.create_hero.side_effect = IntegrityError(
-        statement="insert into heroes ...", params=None, orig=Exception()
-    )
+    service_mock.create_hero.side_effect = HeroAlreadyExistsError()
 
     def _override():
         return service_mock
@@ -155,9 +152,7 @@ async def test_update_hero_not_found(client, auth_headers, mocker, assert_proble
 @pytest.mark.asyncio(loop_scope="session")
 async def test_update_hero_integrity_error(client, auth_headers, mocker, assert_problem):
     service_mock = mocker.MagicMock(HeroService)
-    service_mock.update_hero.side_effect = IntegrityError(
-        statement="update heroes ...", params=None, orig=Exception()
-    )
+    service_mock.update_hero.side_effect = HeroAlreadyExistsError()
 
     def _override():
         return service_mock
