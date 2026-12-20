@@ -16,18 +16,23 @@ def test_json_formatter_emits_contract_fields():
     assert payload["level"] == "INFO"
     assert payload["message"] == "hello"
     assert payload["service"] == "python_template"
-    assert "time" in payload
+    assert "timestamp" in payload
+    # Outside a span the correlation fields are present but empty.
+    assert payload["trace_id"] == ""
+    assert payload["span_id"] == ""
 
 
-def test_json_formatter_passes_record_extras_through():
+def test_json_formatter_renames_otel_ids_to_trace_fields():
     record = logging.LogRecord("python-template", logging.INFO, __file__, 1, "hi", None, None)
     record.otelTraceID = "a" * 32
     record.otelSpanID = "b" * 16
 
     payload = json.loads(logging_setup.make_formatter().format(record))
 
-    assert payload["otelTraceID"] == "a" * 32
-    assert payload["otelSpanID"] == "b" * 16
+    assert payload["trace_id"] == "a" * 32
+    assert payload["span_id"] == "b" * 16
+    assert "otelTraceID" not in payload
+    assert "otelSpanID" not in payload
 
 
 def test_setup_logging_is_idempotent():

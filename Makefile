@@ -4,6 +4,14 @@ NETWORK := shared-observability-network
 OSV_SCANNER_VERSION := 2.8.0
 OSV_SCANNER := .tools/osv-scanner-$(OSV_SCANNER_VERSION)
 
+# Settings requires APP_SECRET_KEY and APP_DB_PASSWORD (no in-code defaults).
+# Provide non-secret test values so `lint` (contract export) and `test` can
+# import the app without a real .env; real deployments set these via the
+# environment. Pre-existing environment values always take precedence.
+APP_SECRET_KEY ?= test-secret-key
+APP_DB_PASSWORD ?= test-db-password
+export APP_SECRET_KEY APP_DB_PASSWORD
+
 .PHONY: help setup lint lint-fix test audit contract contract-check migrate start stop status logs shell
 
 help: ## Show available commands

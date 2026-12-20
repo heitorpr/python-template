@@ -1,8 +1,8 @@
 """Emit structured JSON logs on stdout; the OTel collector ships them to Loki.
 
-``LoggingInstrumentor`` installs a record factory that stamps every log record
-created inside a span with ``otelTraceID``/``otelSpanID``; the JSON formatter
-then passes those through to Loki as the correlation keys.
+``LoggingInstrumentor`` stamps every log record created inside a span with
+``otelTraceID``/``otelSpanID``; the JSON formatter renames those to
+``trace_id``/``span_id`` so Loki can correlate them with the Tempo traces.
 """
 
 import logging
@@ -18,12 +18,21 @@ _configured = False
 
 
 def make_formatter() -> JsonFormatter:
-    """One JSON line per record: level, message, time, service, plus record extras."""
+    """One JSON line per record: level, message, timestamp, service, trace_id, span_id.
+
+    ``trace_id``/``span_id`` default to empty strings so every line carries a stable
+    schema for Loki; records created inside a span override them via the renamed
+    ``otelTraceID``/``otelSpanID`` extras.
+    """
     return JsonFormatter(
         fmt=["levelname", "message"],
-        timestamp="time",
-        rename_fields={"levelname": "level"},
-        static_fields={"service": settings.name},
+        timestamp="timestamp",
+        rename_fields={
+            "levelname": "level",
+            "otelTraceID": "trace_id",
+            "otelSpanID": "span_id",
+        },
+        static_fields={"service": settings.name, "trace_id": "", "span_id": ""},
     )
 
 

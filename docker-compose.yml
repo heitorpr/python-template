@@ -19,7 +19,12 @@ services:
       OTEL_LOGS_EXPORTER: otlp
       OTEL_METRICS_EXPORTER: none
       OTEL_PROPAGATORS: tracecontext,baggage
+      # Sample every span locally; production sampling is owned by the collector.
+      OTEL_TRACES_SAMPLER: always_on
+      # Skip instrumentation on high-volume, non-business endpoints.
+      OTEL_PYTHON_EXCLUDED_URLS: health/live,health/ready,metrics
       OTEL_PYTHON_LOG_CORRELATION: "true"
+      OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: "true"
     ports:
       - "8000:8000"
     depends_on:
