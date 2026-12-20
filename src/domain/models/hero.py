@@ -13,9 +13,7 @@ class HeroBase(SQLModel):
 class Hero(HeroBase, table=True):
     id: int = Field(primary_key=True)
     uuid: UUID = Field(default_factory=uuid7, index=True, unique=True)
-    team_id: int | None = Field(
-        default=None, foreign_key="team.id", nullable=True, title="Team ID"
-    )
+    team_id: int | None = Field(default=None, foreign_key="team.id", nullable=True, title="Team ID")
     team_uuid: UUID | None = Field(default=None, nullable=True, title="Team UUID")
 
 

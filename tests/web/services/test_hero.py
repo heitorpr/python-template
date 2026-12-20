@@ -5,7 +5,7 @@ from src.domain.repositories.exceptions import NoHeroFound
 from src.web.services import HeroService
 
 
-@pytest.fixture()
+@pytest.fixture
 def hero_service(hero_repository, team_repository):
     return HeroService(hero_repository=hero_repository, team_repository=team_repository)
 

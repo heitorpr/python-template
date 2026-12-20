@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     timestamp_signing_threshold: int = Field(default=120000, title="Timestamp signing threshold")
     secret_key: str = Field(default="secret", title="Secret key for signing")
 
+    # Observability
+    sentry_dsn: str = Field(default="", title="Sentry DSN; empty disables Sentry")
+
     # App
     debug: bool = Field(default=True, title="Debug mode")
     name: str = Field(default="python_template", title="App name")

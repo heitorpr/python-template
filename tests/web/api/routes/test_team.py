@@ -11,7 +11,7 @@ from src.web.main import app
 from src.web.services import TeamService
 
 
-@pytest.fixture()
+@pytest.fixture
 async def hero_with_team(hero, team, hero_repository):
     updated_hero = await hero_repository.update(hero, HeroUpdate(team_uuid=team.uuid), team=team)
     return updated_hero
@@ -67,7 +67,7 @@ async def test_delete_team(client, team, auth_headers):
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_get_team_not_found(client, auth_headers, mocker):
+async def test_get_team_not_found(client, auth_headers, mocker, assert_problem):
     service_mock = mocker.MagicMock(TeamService)
     service_mock.get_team.side_effect = NoTeamFound("Team not found")
 
@@ -76,15 +76,23 @@ async def test_get_team_not_found(client, auth_headers, mocker):
 
     app.dependency_overrides[get_team_service] = _override
 
-    response = await client.get(f"/api/teams/{uuid7()}", headers=auth_headers("GET", {}))
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Team not found"}
+    missing_uuid = uuid7()
+    response = await client.get(f"/api/teams/{missing_uuid}", headers=auth_headers("GET", {}))
+    assert_problem(
+        response,
+        status.HTTP_404_NOT_FOUND,
+        "Not found",
+        "Team not found",
+        f"/api/teams/{missing_uuid}",
+    )
 
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_create_team_integrity_error(client, team_create, auth_headers, mocker):
+async def test_create_team_integrity_error(
+    client, team_create, auth_headers, mocker, assert_problem
+):
     service_mock = mocker.MagicMock(TeamService)
     service_mock.create_team.side_effect = IntegrityError(
         statement="insert into teams ...", params=None, orig=Exception()
@@ -97,14 +105,15 @@ async def test_create_team_integrity_error(client, team_create, auth_headers, mo
 
     body = team_create.model_dump(mode="json")
     response = await client.post("/api/teams/", json=body, headers=auth_headers("POST", body))
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.json() == {"detail": "Team already exists"}
+    assert_problem(
+        response, status.HTTP_409_CONFLICT, "Conflict", "Team already exists", "/api/teams/"
+    )
 
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_update_team_not_found(client, auth_headers, mocker):
+async def test_update_team_not_found(client, auth_headers, mocker, assert_problem):
     service_mock = mocker.MagicMock(TeamService)
     service_mock.update_team.side_effect = NoTeamFound("Team not found")
 
@@ -114,17 +123,23 @@ async def test_update_team_not_found(client, auth_headers, mocker):
     app.dependency_overrides[get_team_service] = _override
     body = TeamUpdate(name="New Name").model_dump(mode="json", exclude_unset=True)
 
+    missing_uuid = uuid7()
     response = await client.put(
-        f"/api/teams/{uuid7()}", json=body, headers=auth_headers("PUT", body)
+        f"/api/teams/{missing_uuid}", json=body, headers=auth_headers("PUT", body)
     )
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Team not found"}
+    assert_problem(
+        response,
+        status.HTTP_404_NOT_FOUND,
+        "Not found",
+        "Team not found",
+        f"/api/teams/{missing_uuid}",
+    )
 
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_delete_team_not_found(client, auth_headers, mocker):
+async def test_delete_team_not_found(client, auth_headers, mocker, assert_problem):
     service_mock = mocker.MagicMock(TeamService)
     service_mock.delete_team.side_effect = NoTeamFound("Team not found")
 
@@ -133,9 +148,15 @@ async def test_delete_team_not_found(client, auth_headers, mocker):
 
     app.dependency_overrides[get_team_service] = _override
 
-    response = await client.delete(f"/api/teams/{uuid7()}", headers=auth_headers("DELETE", {}))
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Team not found"}
+    missing_uuid = uuid7()
+    response = await client.delete(f"/api/teams/{missing_uuid}", headers=auth_headers("DELETE", {}))
+    assert_problem(
+        response,
+        status.HTTP_404_NOT_FOUND,
+        "Not found",
+        "Team not found",
+        f"/api/teams/{missing_uuid}",
+    )
 
     app.dependency_overrides.clear()
 
@@ -155,7 +176,7 @@ async def test_get_team_heroes(client, hero_with_team, auth_headers):
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_get_team_heroes_not_found(client, auth_headers, mocker):
+async def test_get_team_heroes_not_found(client, auth_headers, mocker, assert_problem):
     service_mock = mocker.MagicMock(TeamService)
     service_mock.get_heroes.side_effect = NoTeamFound("Team not found")
 
@@ -164,8 +185,16 @@ async def test_get_team_heroes_not_found(client, auth_headers, mocker):
 
     app.dependency_overrides[get_team_service] = _override
 
-    response = await client.get(f"/api/teams/{uuid7()}/heroes", headers=auth_headers("GET", {}))
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Team not found"}
+    missing_uuid = uuid7()
+    response = await client.get(
+        f"/api/teams/{missing_uuid}/heroes", headers=auth_headers("GET", {})
+    )
+    assert_problem(
+        response,
+        status.HTTP_404_NOT_FOUND,
+        "Not found",
+        "Team not found",
+        f"/api/teams/{missing_uuid}/heroes",
+    )
 
     app.dependency_overrides.clear()

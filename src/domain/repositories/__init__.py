@@ -9,5 +9,5 @@ It concerns only in operating with the data, not how it is stored or presented.
 
 __all__ = ["HeroRepository", "TeamRepository"]
 
-from .hero import HeroRepository
-from .team import TeamRepository
+from src.domain.repositories.hero import HeroRepository
+from src.domain.repositories.team import TeamRepository

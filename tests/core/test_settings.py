@@ -5,7 +5,7 @@ import pytest
 from src.core.settings import Settings
 
 
-@pytest.fixture()
+@pytest.fixture
 def set_envs(mocker):
     env_vars = {
         "APP_DB_USER": "testuser",
@@ -40,7 +40,7 @@ def test_case_insensitive_env_vars():
 def test_invalid_port_value(mocker):
     mocker.patch.dict(os.environ, {"APP_DB_PORT": "invalid_port"})
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Input should be a valid integer"):
         Settings()
 
 
@@ -48,9 +48,7 @@ def test_invalid_port_value(mocker):
 def test_db_dsn_sync():
     settings = Settings()
 
-    assert (
-        settings.db_dsn_sync == "postgresql+psycopg://testuser:testpassword@testhost:1234/testdb"
-    )
+    assert settings.db_dsn_sync == "postgresql+psycopg://testuser:testpassword@testhost:1234/testdb"
 
 
 @pytest.mark.usefixtures("set_envs")

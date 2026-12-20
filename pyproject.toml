@@ -15,12 +15,19 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.1.10",
     "sqlmodel>=0.0.51",
     "uuid6>=2025.0.1",
+    "opentelemetry-distro",
+    "opentelemetry-exporter-otlp",
+    "opentelemetry-instrumentation-fastapi",
+    "opentelemetry-instrumentation-httpx",
+    "opentelemetry-instrumentation-logging",
+    "opentelemetry-instrumentation-sqlalchemy",
+    "opentelemetry-instrumentation-asyncpg",
+    "sentry-sdk",
+    "python-json-logger",
 ]
 
 [dependency-groups]
 dev = [
-    "faker>=40.83.0",
-    "locust>=2.48.0",
     "pre-commit>=4.7.0",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
@@ -29,26 +36,87 @@ dev = [
     "pytest-mock>=3.17.0",
     "ruff>=0.17.8",
     "testcontainers[postgres]>=4.15.0",
+    "import-linter",
 ]
 
 [tool.pytest.ini_options]
-pythonpath = "src"
+testpaths = ["tests"]
+pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
-addopts = "--cov=src --cov-report=term-missing --cov-report=xml --cov-fail-under=90"
-testpaths = ["tests"]
+addopts = "--strict-markers --cov=src --cov-report=term-missing --cov-fail-under=90"
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true
+# Omissions require a comment stating why the code cannot be tested in a useful way.
+omit = []
 
 [tool.ruff]
-# Set the maximum line length to 99.
-line-length = 99
+line-length = 100
 
 [tool.ruff.lint]
-extend-select = ["E501"]
+select = ["E", "W", "F", "I", "N", "B", "UP", "S", "SIM", "C4", "PT", "ASYNC", "TID", "T20", "RUF"]
 
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI's `Depends` in parameter defaults is the idiomatic dependency-injection pattern.
 extend-immutable-calls = ["fastapi.Depends"]
 
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+banned-api = { "unittest.mock" = { msg = "Use the pytest-mock mocker fixture." } }
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert by design (S101); bandit's hardcoded-credential heuristics fire on
+# dummy fixture values (e.g. a hero's "secret_name" field), not real secrets (S105/S106).
+"tests/**" = ["S101", "S105", "S106"]
+# Exception names are pinned by the existing test suite and public contract.
+"src/domain/repositories/exceptions.py" = ["N818"]
+
 [tool.pyright]
-reportMissingImports = "error"
+include = ["src", "tests"]
+extraPaths = ["src"]
+typeCheckingMode = "standard"
+strict = ["src/domain"]
 reportMissingTypeStubs = false
+
+[tool.importlinter]
+root_packages = ["src"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "domain must not import transport, schemas, or HTTP clients"
+type = "forbidden"
+source_modules = ["src.domain"]
+forbidden_modules = [
+    "src.core.api",
+    "src.core.adapters",
+    "src.schemas",
+    "fastapi",
+    "starlette",
+    "httpx",
+]
+
+[[tool.importlinter.contracts]]
+name = "core.api must not import repositories or adapters"
+type = "forbidden"
+source_modules = ["src.core.api"]
+forbidden_modules = ["src.domain.repositories", "src.core.adapters"]
+# Indirect imports through the composition root (src.core.deps) are the intended wiring path.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "schemas must not import core or domain internals"
+type = "forbidden"
+source_modules = ["src.schemas"]
+forbidden_modules = ["src.core", "src.domain.services", "src.domain.repositories"]
+
+[[tool.importlinter.contracts]]
+name = "domain.services must not import sqlalchemy"
+type = "forbidden"
+source_modules = ["src.domain.services"]
+forbidden_modules = ["sqlalchemy"]
+allow_indirect_imports = true

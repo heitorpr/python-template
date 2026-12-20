@@ -1,18 +1,16 @@
+"""Fixtures shared across all tests."""
+
 import pytest
 from pydantic import PostgresDsn
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlmodel import SQLModel
 from testcontainers.community.postgres import PostgresContainer
 
-# sonarignore: python:S2208
-from src.domain.models import *
+# Importing the models registers their tables with SQLModel.metadata.
+from src.domain.models import Hero, Team  # noqa: F401
 from src.domain.models.hero import HeroCreate
 from src.domain.models.team import TeamCreate
 from src.domain.repositories import HeroRepository, TeamRepository
-
-"""
-This file contains fixtures that are shared across all tests.
-"""
 
 postgres = PostgresContainer("postgres:17.4-bookworm")
 
@@ -21,18 +19,10 @@ postgres = PostgresContainer("postgres:17.4-bookworm")
 
 
 @pytest.fixture(scope="session", autouse=True)
-def pg_container(request):
+def pg_container():
     postgres.start()
-
-    def remove_container():
-        postgres.stop()
-
-    """
-    Use finalizer to remove the container, yield fails if the test raises exception
-    """
-    request.addfinalizer(remove_container)
-
-    return postgres
+    yield postgres
+    postgres.stop()
 
 
 @pytest.fixture(scope="session")
@@ -61,7 +51,7 @@ def session_local(db_engine):
     return async_sessionmaker(bind=db_engine, expire_on_commit=False)
 
 
-@pytest.fixture(scope="function", autouse=True)
+@pytest.fixture(autouse=True)
 def override_db_dependency(session_local, mocker):
     mocker.patch("src.core.deps.db.AsyncSessionLocal", session_local)
     return mocker
@@ -76,7 +66,7 @@ async def setup_database(db_engine):
         await conn.run_sync(SQLModel.metadata.drop_all)
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 async def db_session(session_local):
     async with session_local() as session:
         try:
@@ -92,17 +82,17 @@ async def db_session(session_local):
 # --- Domain fixtures ---
 
 
-@pytest.fixture()
+@pytest.fixture
 def hero_repository(db_session):
     return HeroRepository(session=db_session)
 
 
-@pytest.fixture()
+@pytest.fixture
 def team_repository(db_session):
     return TeamRepository(session=db_session)
 
 
-@pytest.fixture()
+@pytest.fixture
 def hero_create():
     return HeroCreate(
         name="Test Hero",
@@ -111,7 +101,7 @@ def hero_create():
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def team_create():
     return TeamCreate(
         name="Test Team",
@@ -119,12 +109,12 @@ def team_create():
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 async def hero(hero_repository, hero_create):
     return await hero_repository.create(hero_create)
 
 
-@pytest.fixture()
+@pytest.fixture
 async def team(team_repository, team_create):
     return await team_repository.create(team_create)
 

@@ -6,7 +6,7 @@ from src.domain.repositories.exceptions import NoTeamFound
 from src.web.services import TeamService
 
 
-@pytest.fixture()
+@pytest.fixture
 def team_service(team_repository, hero_repository):
     return TeamService(team_repository=team_repository, hero_repository=hero_repository)
 

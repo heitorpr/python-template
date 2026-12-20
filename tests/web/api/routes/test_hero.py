@@ -62,7 +62,7 @@ async def test_delete_hero(client, hero, auth_headers):
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_get_hero_not_found(client, auth_headers, mocker):
+async def test_get_hero_not_found(client, auth_headers, mocker, assert_problem):
     service_mock = mocker.MagicMock(HeroService)
     service_mock.get_hero.side_effect = NoHeroFound("Hero not found")
 
@@ -71,15 +71,23 @@ async def test_get_hero_not_found(client, auth_headers, mocker):
 
     app.dependency_overrides[get_hero_service] = _override
 
-    response = await client.get(f"/api/heroes/{uuid7()}", headers=auth_headers("GET", {}))
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Hero not found"}
+    missing_uuid = uuid7()
+    response = await client.get(f"/api/heroes/{missing_uuid}", headers=auth_headers("GET", {}))
+    assert_problem(
+        response,
+        status.HTTP_404_NOT_FOUND,
+        "Not found",
+        "Hero not found",
+        f"/api/heroes/{missing_uuid}",
+    )
 
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_create_hero_integrity_error(client, hero_create, auth_headers, mocker):
+async def test_create_hero_integrity_error(
+    client, hero_create, auth_headers, mocker, assert_problem
+):
     service_mock = mocker.MagicMock(HeroService)
     service_mock.create_hero.side_effect = IntegrityError(
         statement="insert into heroes ...", params=None, orig=Exception()
@@ -92,14 +100,15 @@ async def test_create_hero_integrity_error(client, hero_create, auth_headers, mo
 
     body = hero_create.model_dump(mode="json")
     response = await client.post("/api/heroes/", json=body, headers=auth_headers("POST", body))
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.json() == {"detail": "Hero already exists"}
+    assert_problem(
+        response, status.HTTP_409_CONFLICT, "Conflict", "Hero already exists", "/api/heroes/"
+    )
 
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_update_hero_not_found(client, auth_headers, mocker):
+async def test_update_hero_not_found(client, auth_headers, mocker, assert_problem):
     service_mock = mocker.MagicMock(HeroService)
     service_mock.update_hero.side_effect = NoHeroFound("Hero not found")
 
@@ -109,17 +118,23 @@ async def test_update_hero_not_found(client, auth_headers, mocker):
     app.dependency_overrides[get_hero_service] = _override
     body = HeroUpdate(age=22).model_dump(mode="json", exclude_unset=True)
 
+    missing_uuid = uuid7()
     response = await client.put(
-        f"/api/heroes/{uuid7()}", json=body, headers=auth_headers("PUT", body)
+        f"/api/heroes/{missing_uuid}", json=body, headers=auth_headers("PUT", body)
     )
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Hero not found"}
+    assert_problem(
+        response,
+        status.HTTP_404_NOT_FOUND,
+        "Not found",
+        "Hero not found",
+        f"/api/heroes/{missing_uuid}",
+    )
 
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_update_hero_integrity_error(client, auth_headers, mocker):
+async def test_update_hero_integrity_error(client, auth_headers, mocker, assert_problem):
     service_mock = mocker.MagicMock(HeroService)
     service_mock.update_hero.side_effect = IntegrityError(
         statement="update heroes ...", params=None, orig=Exception()
@@ -133,19 +148,25 @@ async def test_update_hero_integrity_error(client, auth_headers, mocker):
     hero_update = HeroUpdate(age=22)
     body = hero_update.model_dump(mode="json", exclude_unset=True)
 
+    existing_uuid = uuid7()
     response = await client.put(
-        "/api/heroes/123e4567-e89b-12d3-a456-426614174000",
+        f"/api/heroes/{existing_uuid}",
         json=body,
         headers=auth_headers("PUT", body),
     )
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.json() == {"detail": "Hero already exists"}
+    assert_problem(
+        response,
+        status.HTTP_409_CONFLICT,
+        "Conflict",
+        "Hero already exists",
+        f"/api/heroes/{existing_uuid}",
+    )
 
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_delete_hero_not_found(client, auth_headers, mocker):
+async def test_delete_hero_not_found(client, auth_headers, mocker, assert_problem):
     service_mock = mocker.MagicMock(HeroService)
     service_mock.delete_hero.side_effect = NoHeroFound("Hero not found")
 
@@ -154,9 +175,17 @@ async def test_delete_hero_not_found(client, auth_headers, mocker):
 
     app.dependency_overrides[get_hero_service] = _override
 
-    response = await client.delete(f"/api/heroes/{uuid7()}", headers=auth_headers("DELETE", {}))
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Hero not found"}
+    missing_uuid = uuid7()
+    response = await client.delete(
+        f"/api/heroes/{missing_uuid}", headers=auth_headers("DELETE", {})
+    )
+    assert_problem(
+        response,
+        status.HTTP_404_NOT_FOUND,
+        "Not found",
+        "Hero not found",
+        f"/api/heroes/{missing_uuid}",
+    )
 
     app.dependency_overrides.clear()
 
@@ -175,7 +204,9 @@ async def test_create_hero_with_team(client, hero_create, team, auth_headers):
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_create_hero_no_team_result_error(client, hero_create, auth_headers, mocker):
+async def test_create_hero_no_team_result_error(
+    client, hero_create, auth_headers, mocker, assert_problem
+):
     service_mock = mocker.MagicMock(HeroService)
     service_mock.create_hero.side_effect = NoTeamFound("Team not found")
 
@@ -186,8 +217,9 @@ async def test_create_hero_no_team_result_error(client, hero_create, auth_header
 
     body = hero_create.model_dump(mode="json")
     response = await client.post("/api/heroes/", json=body, headers=auth_headers("POST", body))
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Team not found"}
+    assert_problem(
+        response, status.HTTP_404_NOT_FOUND, "Not found", "Team not found", "/api/heroes/"
+    )
 
     app.dependency_overrides.clear()
 
@@ -208,12 +240,17 @@ async def test_update_hero_with_team(client, hero, team, auth_headers):
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_update_hero_with_team_not_found(client, hero, auth_headers):
+async def test_update_hero_with_team_not_found(client, hero, auth_headers, assert_problem):
     hero_update = HeroUpdate(team_uuid=uuid7())
 
     body = hero_update.model_dump(mode="json", exclude_unset=True)
     response = await client.put(
         f"/api/heroes/{hero.uuid}", json=body, headers=auth_headers("PUT", body)
     )
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Team not found"}
+    assert_problem(
+        response,
+        status.HTTP_404_NOT_FOUND,
+        "Not found",
+        "Team not found",
+        f"/api/heroes/{hero.uuid}",
+    )

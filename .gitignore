@@ -15,5 +15,8 @@ htmlcov/
 # Virtual environments
 .venv
 
+# Secrets
+.env
+
 # ruff files
 .ruff_cache

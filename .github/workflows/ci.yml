@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint, types, architecture, contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run lint and architecture checks
+        run: make lint
+
+  test:
+    name: Tests (coverage >= 90%)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run tests (Postgres via Testcontainers)
+        run: make test
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan lockfile for known vulnerabilities
+        run: make audit
+
+  contract-break:
+    name: Contract breaking changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install oasdiff
+        run: go install github.com/tufin/oasdiff/cmd/oasdiff@latest
+
+      - name: Compare against the base branch contract
+        run: |
+          git fetch origin ${{ github.base_ref }} --depth=1
+          git show "origin/${{ github.base_ref }}:contracts/openapi.json" > contracts/base.json
+          ~/.local/bin/oasdiff break contracts/base.json contracts/openapi.json
