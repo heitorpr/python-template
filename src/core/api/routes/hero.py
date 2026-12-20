@@ -6,6 +6,8 @@ from sqlalchemy.exc import IntegrityError
 from src.core.api.problems import problem_responses
 from src.core.deps import HeroServiceDep
 from src.domain.exceptions import HeroAlreadyExistsError
+from src.domain.models.hero import HeroCreate as DomainHeroCreate
+from src.domain.models.hero import HeroUpdate as DomainHeroUpdate
 from src.schemas.hero import HeroCreate, HeroPublic, HeroUpdate
 
 router = APIRouter()
@@ -27,7 +29,10 @@ router = APIRouter()
 )
 async def create_hero(hero_create: HeroCreate, service: HeroServiceDep):
     try:
-        return await service.create_hero(hero_create)
+        hero = await service.create_hero(
+            DomainHeroCreate(**hero_create.model_dump(exclude_unset=True))
+        )
+        return HeroPublic(**hero.model_dump())
     except IntegrityError as error:
         raise HeroAlreadyExistsError() from error
 
@@ -46,7 +51,8 @@ async def create_hero(hero_create: HeroCreate, service: HeroServiceDep):
     ),
 )
 async def get_hero(uuid: UUID, service: HeroServiceDep):
-    return await service.get_hero(uuid)
+    hero = await service.get_hero(uuid)
+    return HeroPublic(**hero.model_dump())
 
 
 @router.put(
@@ -65,7 +71,10 @@ async def get_hero(uuid: UUID, service: HeroServiceDep):
 )
 async def update_hero(uuid: UUID, hero_update: HeroUpdate, service: HeroServiceDep):
     try:
-        return await service.update_hero(uuid, hero_update)
+        hero = await service.update_hero(
+            uuid, DomainHeroUpdate(**hero_update.model_dump(exclude_unset=True))
+        )
+        return HeroPublic(**hero.model_dump())
     except IntegrityError as error:
         raise HeroAlreadyExistsError() from error
 

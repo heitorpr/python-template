@@ -1,6 +1,7 @@
 import pytest
 
-from src.domain.models.hero import HeroPublic, HeroUpdate
+from src.domain.models import Hero
+from src.domain.models.hero import HeroUpdate
 from src.domain.repositories.exceptions import NoHeroFound
 from src.web.services import HeroService
 
@@ -14,7 +15,7 @@ def hero_service(hero_repository, team_repository):
 async def test_create_hero(hero_service, hero_create):
     hero = await hero_service.create_hero(hero_create)
 
-    assert isinstance(hero, HeroPublic)
+    assert isinstance(hero, Hero)
     assert hero.secret_name == hero_create.secret_name
 
 
@@ -22,7 +23,7 @@ async def test_create_hero(hero_service, hero_create):
 async def test_get_hero(hero_service, hero):
     found_hero = await hero_service.get_hero(hero.uuid)
 
-    assert isinstance(found_hero, HeroPublic)
+    assert isinstance(found_hero, Hero)
     assert found_hero.secret_name == hero.secret_name
 
 
@@ -31,7 +32,7 @@ async def test_update_hero(hero_service, hero):
     update_data = HeroUpdate(name="New Name")
     updated_hero = await hero_service.update_hero(hero.uuid, update_data)
 
-    assert isinstance(updated_hero, HeroPublic)
+    assert isinstance(updated_hero, Hero)
     assert updated_hero.name == update_data.name
 
 
@@ -48,7 +49,7 @@ async def test_create_hero_with_team(hero_service, hero_create, team):
     hero_create.team_uuid = team.uuid
     hero = await hero_service.create_hero(hero_create)
 
-    assert isinstance(hero, HeroPublic)
+    assert isinstance(hero, Hero)
     assert hero.team_uuid == team.uuid
 
 
@@ -57,5 +58,5 @@ async def test_update_hero_with_team(hero_service, hero, team):
     update_data = HeroUpdate(team_uuid=team.uuid)
     updated_hero = await hero_service.update_hero(hero.uuid, update_data)
 
-    assert isinstance(updated_hero, HeroPublic)
+    assert isinstance(updated_hero, Hero)
     assert updated_hero.team_uuid == team.uuid

@@ -1,7 +1,8 @@
 import pytest
 
-from src.domain.models.hero import HeroPublic, HeroUpdate
-from src.domain.models.team import TeamPublic, TeamUpdate
+from src.domain.models import Hero, Team
+from src.domain.models.hero import HeroUpdate
+from src.domain.models.team import TeamUpdate
 from src.domain.repositories.exceptions import NoTeamFound
 from src.web.services import TeamService
 
@@ -15,7 +16,7 @@ def team_service(team_repository, hero_repository):
 async def test_create_team(team_service, team_create):
     team = await team_service.create_team(team_create)
 
-    assert isinstance(team, TeamPublic)
+    assert isinstance(team, Team)
     assert team.name == team_create.name
 
 
@@ -23,7 +24,7 @@ async def test_create_team(team_service, team_create):
 async def test_get_team(team_service, team):
     found_team = await team_service.get_team(team.uuid)
 
-    assert isinstance(found_team, TeamPublic)
+    assert isinstance(found_team, Team)
     assert found_team.name == team.name
 
 
@@ -32,7 +33,7 @@ async def test_update_team(team_service, team):
     update_data = TeamUpdate(name="New Name")
     updated_team = await team_service.update_team(team.uuid, update_data)
 
-    assert isinstance(updated_team, TeamPublic)
+    assert isinstance(updated_team, Team)
     assert updated_team.name == update_data.name
 
 
@@ -51,5 +52,5 @@ async def test_get_team_heroes(team_service, hero_repository, team, hero):
     heroes = await team_service.get_heroes(team.uuid)
 
     assert len(heroes) == 1
-    assert isinstance(heroes[0], HeroPublic)
+    assert isinstance(heroes[0], Hero)
     assert heroes[0].name == hero.name

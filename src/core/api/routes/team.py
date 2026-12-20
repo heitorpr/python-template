@@ -6,6 +6,8 @@ from sqlalchemy.exc import IntegrityError
 from src.core.api.problems import problem_responses
 from src.core.deps import TeamServiceDep
 from src.domain.exceptions import TeamAlreadyExistsError
+from src.domain.models.team import TeamCreate as DomainTeamCreate
+from src.domain.models.team import TeamUpdate as DomainTeamUpdate
 from src.schemas.hero import HeroPublic
 from src.schemas.team import TeamCreate, TeamPublic, TeamUpdate
 
@@ -27,7 +29,10 @@ router = APIRouter()
 )
 async def create_team(team_create: TeamCreate, service: TeamServiceDep):
     try:
-        return await service.create_team(team_create)
+        team = await service.create_team(
+            DomainTeamCreate(**team_create.model_dump(exclude_unset=True))
+        )
+        return TeamPublic(**team.model_dump())
     except IntegrityError as error:
         raise TeamAlreadyExistsError() from error
 
@@ -46,7 +51,8 @@ async def create_team(team_create: TeamCreate, service: TeamServiceDep):
     ),
 )
 async def get_team(uuid: UUID, service: TeamServiceDep):
-    return await service.get_team(uuid)
+    team = await service.get_team(uuid)
+    return TeamPublic(**team.model_dump())
 
 
 @router.put(
@@ -63,7 +69,10 @@ async def get_team(uuid: UUID, service: TeamServiceDep):
     ),
 )
 async def update_team(uuid: UUID, team_update: TeamUpdate, service: TeamServiceDep):
-    return await service.update_team(uuid, team_update)
+    team = await service.update_team(
+        uuid, DomainTeamUpdate(**team_update.model_dump(exclude_unset=True))
+    )
+    return TeamPublic(**team.model_dump())
 
 
 @router.delete(
@@ -96,4 +105,5 @@ async def delete_team(uuid: UUID, service: TeamServiceDep):
     ),
 )
 async def get_team_heroes(uuid: UUID, service: TeamServiceDep):
-    return await service.get_heroes(uuid)
+    heroes = await service.get_heroes(uuid)
+    return [HeroPublic(**hero.model_dump()) for hero in heroes]
