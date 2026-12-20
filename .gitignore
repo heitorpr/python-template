@@ -20,3 +20,6 @@ htmlcov/
 
 # ruff files
 .ruff_cache
+
+# Downloaded tool binaries (make audit)
+.tools/

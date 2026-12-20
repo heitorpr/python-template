@@ -62,10 +62,16 @@ jobs:
           fetch-depth: 0
 
       - name: Install oasdiff
-        run: go install github.com/tufin/oasdiff/cmd/oasdiff@latest
+        run: |
+          curl -fL https://github.com/tufin/oasdiff/releases/download/v1.46.0/oasdiff_1.46.0_linux_amd64.tar.gz | tar xz
+          install -m 755 oasdiff /usr/local/bin/oasdiff
 
       - name: Compare against the base branch contract
         run: |
           git fetch origin ${{ github.base_ref }} --depth=1
-          git show "origin/${{ github.base_ref }}:contracts/openapi.json" > contracts/base.json
-          ~/.local/bin/oasdiff break contracts/base.json contracts/openapi.json
+          if git cat-file -e "origin/${{ github.base_ref }}:contracts/openapi.json"; then
+            git show "origin/${{ github.base_ref }}:contracts/openapi.json" > contracts/base.json
+            oasdiff breaking --fail-on ERR contracts/base.json contracts/openapi.json
+          else
+            echo "Base branch has no contract yet; nothing to compare against."
+          fi

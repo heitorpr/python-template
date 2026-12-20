@@ -1,7 +1,8 @@
 .DEFAULT_GOAL := help
 
 NETWORK := shared-observability-network
-OSV_SCANNER := ghcr.io/ossf/osv-scanner:2
+OSV_SCANNER_VERSION := 2.8.0
+OSV_SCANNER := .tools/osv-scanner-$(OSV_SCANNER_VERSION)
 
 .PHONY: help setup lint lint-fix test audit contract contract-check migrate start stop status logs shell
 
@@ -26,7 +27,17 @@ test: ## Run the test suite (coverage below 90% fails the run)
 	uv run pytest
 
 audit: ## Scan dependencies for known vulnerabilities (OSV database)
-	docker run --rm --network none -v "$(CURDIR)":/data $(OSV_SCANNER) scan --lock /data/uv.lock
+	@os="$(shell uname -s | tr '[:upper:]' '[:lower:]')"; \
+	case "$$os" in linux|darwin) ;; *) echo "audit: unsupported OS: $$os" >&2; exit 1;; esac; \
+	m="$(shell uname -m)"; \
+	case "$$m" in x86_64|amd64) m=amd64;; arm64|aarch64) m=arm64;; *) echo "audit: unsupported architecture: $$m" >&2; exit 1;; esac; \
+	asset="osv-scanner_"$$os"_"$$m; \
+	if [ ! -x "$(OSV_SCANNER)" ]; then \
+	  mkdir -p .tools; \
+	  curl -fL --retry 3 "https://github.com/google/osv-scanner/releases/download/v$(OSV_SCANNER_VERSION)/$$asset" -o "$(OSV_SCANNER).tmp"; \
+	  chmod +x "$(OSV_SCANNER).tmp" && mv "$(OSV_SCANNER).tmp" "$(OSV_SCANNER)"; \
+	fi; \
+	"$(OSV_SCANNER)" scan source --lockfile uv.lock
 
 contract: ## Regenerate contracts/openapi.json from the app schema
 	mkdir -p contracts
