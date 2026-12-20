@@ -11,6 +11,25 @@ from src.web.main import app
 from src.web.services import TeamService
 
 
+@pytest.fixture(autouse=True)
+def team_service_without_unit_of_work(team_repository, hero_repository):
+    """Route tests share one session: use cases must not commit it.
+
+    The commit behavior is covered in the service tests with a mocked unit
+    of work; here the service runs on the shared test session and the
+    session fixture rolls it back.
+    """
+
+    def _override():
+        return TeamService(
+            team_repository=team_repository,
+            hero_repository=hero_repository,
+            unit_of_work=None,
+        )
+
+    app.dependency_overrides[get_team_service] = _override
+
+
 @pytest.fixture
 async def hero_with_team(hero, team, hero_repository):
     updated_hero = await hero_repository.update(hero, HeroUpdate(team_uuid=team.uuid), team=team)

@@ -53,7 +53,11 @@ source = ["src"]
 [tool.coverage.report]
 show_missing = true
 # Omissions require a comment stating why the code cannot be tested in a useful way.
-omit = []
+omit = [
+    # Structural Protocol: it only declares the commit/rollback contract, its
+    # body has no runtime behavior to exercise; conformance is checked by pyright.
+    "src/domain/ports/unit_of_work.py",
+]
 
 [tool.ruff]
 line-length = 100

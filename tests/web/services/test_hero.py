@@ -20,6 +20,22 @@ async def test_create_hero(hero_service, hero_create):
 
 
 @pytest.mark.asyncio(loop_scope="session")
+async def test_create_hero_commits_through_the_unit_of_work(
+    hero_repository, team_repository, hero_create, mocker
+):
+    unit_of_work = mocker.AsyncMock()
+    service = HeroService(
+        hero_repository=hero_repository,
+        team_repository=team_repository,
+        unit_of_work=unit_of_work,
+    )
+
+    await service.create_hero(hero_create)
+
+    unit_of_work.commit.assert_awaited_once()
+
+
+@pytest.mark.asyncio(loop_scope="session")
 async def test_get_hero(hero_service, hero):
     found_hero = await hero_service.get_hero(hero.uuid)
 
