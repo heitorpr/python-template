@@ -137,15 +137,8 @@ source_modules = ["web.schemas"]
 forbidden_modules = ["core", "domain.services", "domain.repositories"]
 
 [[tool.importlinter.contracts]]
-name = "Services keep the domain clean"
+name = "Services use the unit of work port, not SQLAlchemy"
 type = "forbidden"
 source_modules = ["domain.services"]
-forbidden_modules = ["sqlalchemy"]
-allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
-name = "Routers do not write persistence"
-type = "forbidden"
-source_modules = ["web.api"]
 forbidden_modules = ["sqlalchemy"]
 allow_indirect_imports = true

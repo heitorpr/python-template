@@ -23,7 +23,7 @@ COPY --from=builder /app/.venv .venv
 COPY src ./src
 COPY alembic.ini ./
 
-# The importable package is `src` at the image root, so /app is on the path.
+# core, domain and web are the importable packages, so /app/src is on the path.
 ENV PATH="/app/.venv/bin:${PATH}"
 ENV PYTHONPATH=/app/src
 # Off by default so the image runs without a collector; compose sets it to "false".
