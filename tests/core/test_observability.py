@@ -6,7 +6,7 @@ import logging
 from opentelemetry import trace as otel_trace
 from pythonjsonlogger.json import JsonFormatter
 
-from src.core.observability import logging_setup, sentry_setup, tracing
+from src.core.observability import logging_setup, sentry_setup
 
 
 def test_json_formatter_emits_contract_fields():
@@ -101,12 +101,3 @@ def test_event_processor_without_span_leaves_event_untouched():
 
     assert event is not None
     assert "tags" not in event
-
-
-def test_instrument_app_adds_otel_middleware():
-    from fastapi import FastAPI
-
-    app = FastAPI()
-    tracing.instrument_app(app)
-
-    assert hasattr(app, "_original_build_middleware_stack")

@@ -10,7 +10,7 @@ import sys
 # The app configures JSON logging on import; keep stdout reserved for the schema.
 logging.disable(logging.INFO)
 
-from src.core.main import app  # noqa: E402
+from src.web.main import app  # noqa: E402
 
 
 def main() -> None:

@@ -31,4 +31,4 @@ ENV OTEL_SDK_DISABLED=true
 
 EXPOSE 8000
 
-CMD ["opentelemetry-instrument", "uvicorn", "src.core.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["opentelemetry-instrument", "uvicorn", "src.web.main:app", "--host", "0.0.0.0", "--port", "8000"]

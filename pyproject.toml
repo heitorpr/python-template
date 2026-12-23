@@ -125,3 +125,14 @@ type = "forbidden"
 source_modules = ["src.domain.services"]
 forbidden_modules = ["sqlalchemy"]
 allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "core must not import the HTTP stack or web"
+type = "forbidden"
+source_modules = ["src.core"]
+forbidden_modules = [
+    "fastapi",
+    "starlette",
+    "prometheus_fastapi_instrumentator",
+    "src.web",
+]
