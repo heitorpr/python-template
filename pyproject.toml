@@ -97,8 +97,8 @@ name = "domain must not import transport, schemas, or HTTP clients"
 type = "forbidden"
 source_modules = ["src.domain"]
 forbidden_modules = [
-    "src.core.api",
     "src.core.adapters",
+    "src.web.api",
     "src.web.schemas",
     "fastapi",
     "starlette",

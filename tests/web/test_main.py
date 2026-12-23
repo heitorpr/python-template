@@ -29,7 +29,7 @@ def test_default_response_class(auth_headers):
 @pytest.mark.asyncio(loop_scope="session")
 async def test_excluded_paths(client, mocker):
     # Readiness depends on the database; stub it so signing-exemption is asserted deterministically.
-    mocker.patch("src.core.api.routes.health._check_database")
+    mocker.patch("src.web.api.routes.health._check_database")
 
     excluded_paths = [
         "/docs",
@@ -55,7 +55,7 @@ async def test_health_live_unauthenticated(client):
 
 @pytest.mark.asyncio(loop_scope="session")
 async def test_health_ready_ok(client, mocker):
-    mocker.patch("src.core.api.routes.health._check_database")
+    mocker.patch("src.web.api.routes.health._check_database")
 
     response = await client.get("/health/ready")
     assert response.status_code == status.HTTP_200_OK
@@ -65,7 +65,7 @@ async def test_health_ready_ok(client, mocker):
 @pytest.mark.asyncio(loop_scope="session")
 async def test_health_ready_dependency_unavailable(client, mocker, assert_problem):
     mocker.patch(
-        "src.core.api.routes.health._check_database",
+        "src.web.api.routes.health._check_database",
         side_effect=Exception("database down"),
     )
 

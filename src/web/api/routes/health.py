@@ -11,8 +11,8 @@ from fastapi import APIRouter, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from src.core.api.problems import problem, problem_responses, title_for
 from src.core.db import async_engine
+from src.web.api.problems import problem, problem_responses, title_for
 
 router = APIRouter()
 

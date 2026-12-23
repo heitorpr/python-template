@@ -2,10 +2,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from src.core.api.problems import problem_responses
 from src.core.deps import TeamServiceDep
 from src.domain.models.team import TeamCreate as DomainTeamCreate
 from src.domain.models.team import TeamUpdate as DomainTeamUpdate
+from src.web.api.problems import problem_responses
 from src.web.schemas.hero import HeroPublic
 from src.web.schemas.team import TeamCreate, TeamPublic, TeamUpdate
 
