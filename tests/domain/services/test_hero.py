@@ -1,9 +1,9 @@
 import pytest
 
-from src.domain.models import Hero
-from src.domain.models.hero import HeroUpdate
-from src.domain.repositories.exceptions import NoHeroFound
-from src.domain.services import HeroService
+from domain.models import Hero
+from domain.models.hero import HeroUpdate
+from domain.repositories.exceptions import NoHeroFound
+from domain.services import HeroService
 
 
 @pytest.fixture

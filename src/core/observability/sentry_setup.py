@@ -9,7 +9,7 @@ import logging
 from opentelemetry import trace
 from sentry_sdk.types import Event, Hint
 
-from src.core.settings import settings
+from core.settings import settings
 
 logger = logging.getLogger(__name__)
 

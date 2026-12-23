@@ -2,11 +2,11 @@ import pytest
 from fastapi import status
 from uuid6 import uuid7
 
-from src.domain.models.hero import HeroAlreadyExistsError, HeroPublic, HeroUpdate
-from src.domain.repositories.exceptions import NoHeroFound, NoTeamFound
-from src.domain.services import HeroService
-from src.web.deps.services import get_hero_service
-from src.web.main import app
+from domain.models.hero import HeroAlreadyExistsError, HeroPublic, HeroUpdate
+from domain.repositories.exceptions import NoHeroFound, NoTeamFound
+from domain.services import HeroService
+from web.deps.services import get_hero_service
+from web.main import app
 
 
 @pytest.fixture(autouse=True)

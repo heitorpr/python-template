@@ -1,6 +1,6 @@
 """Export the app's OpenAPI schema as a stable, diffable JSON document.
 
-Usage: PYTHONPATH=. uv run python tools/export_openapi.py
+Usage: PYTHONPATH=src uv run python tools/export_openapi.py
 """
 
 import json
@@ -10,7 +10,7 @@ import sys
 # The app configures JSON logging on import; keep stdout reserved for the schema.
 logging.disable(logging.INFO)
 
-from src.web.main import app  # noqa: E402
+from web.main import app  # noqa: E402
 
 
 def main() -> None:

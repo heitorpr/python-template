@@ -1,10 +1,10 @@
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.domain.repositories import HeroRepository, TeamRepository
-from src.domain.services import HeroService, TeamService
-from src.web.deps.db import get_db_session
-from src.web.deps.repositories import get_hero_repository, get_team_repository
+from domain.repositories import HeroRepository, TeamRepository
+from domain.services import HeroService, TeamService
+from web.deps.db import get_db_session
+from web.deps.repositories import get_hero_repository, get_team_repository
 
 
 def get_hero_service(

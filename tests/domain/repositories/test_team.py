@@ -1,9 +1,9 @@
 import pytest
 
-from src.domain.models.hero import HeroUpdate
-from src.domain.models.team import TeamAlreadyExistsError, TeamCreate, TeamUpdate
-from src.domain.repositories import HeroRepository, TeamRepository
-from src.domain.repositories.exceptions import NoTeamFound
+from domain.models.hero import HeroUpdate
+from domain.models.team import TeamAlreadyExistsError, TeamCreate, TeamUpdate
+from domain.repositories import HeroRepository, TeamRepository
+from domain.repositories.exceptions import NoTeamFound
 
 
 @pytest.mark.asyncio(loop_scope="session")

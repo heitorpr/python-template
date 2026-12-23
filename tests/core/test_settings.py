@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from src.core.settings import Settings
+from core.settings import Settings
 
 
 @pytest.fixture

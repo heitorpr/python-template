@@ -8,5 +8,5 @@ about HTTP, requests, or responses.
 
 __all__ = ["HeroService", "TeamService"]
 
-from src.domain.services.hero import HeroService
-from src.domain.services.team import TeamService
+from domain.services.hero import HeroService
+from domain.services.team import TeamService

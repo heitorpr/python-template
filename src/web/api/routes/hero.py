@@ -2,11 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from src.domain.models.hero import HeroCreate as DomainHeroCreate
-from src.domain.models.hero import HeroUpdate as DomainHeroUpdate
-from src.web.api.problems import problem_responses
-from src.web.deps import HeroServiceDep
-from src.web.schemas.hero import HeroCreate, HeroPublic, HeroUpdate
+from domain.models.hero import HeroCreate as DomainHeroCreate
+from domain.models.hero import HeroUpdate as DomainHeroUpdate
+from web.api.problems import problem_responses
+from web.deps import HeroServiceDep
+from web.schemas.hero import HeroCreate, HeroPublic, HeroUpdate
 
 router = APIRouter()
 

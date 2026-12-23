@@ -12,7 +12,7 @@ from typing import IO
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from pythonjsonlogger.json import JsonFormatter
 
-from src.core.settings import settings
+from core.settings import settings
 
 _configured = False
 

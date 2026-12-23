@@ -7,25 +7,25 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from src.core.db import async_engine
-from src.core.observability.logging_setup import setup_logging
-from src.core.observability.sentry_setup import setup_sentry
-from src.core.settings import settings
-from src.domain.exceptions import DomainError
-from src.domain.repositories.exceptions import NoHeroFound, NoTeamFound
-from src.web.api import api_router
-from src.web.api.problems import (
+from core.db import async_engine
+from core.observability.logging_setup import setup_logging
+from core.observability.sentry_setup import setup_sentry
+from core.settings import settings
+from domain.exceptions import DomainError
+from domain.repositories.exceptions import NoHeroFound, NoTeamFound
+from web.api import api_router
+from web.api.problems import (
     handle_conflict,
     handle_http_error,
     handle_not_found,
     handle_unexpected,
     handle_validation,
 )
-from src.web.api.routes.app import health_check
-from src.web.api.routes.health import router as health_router
-from src.web.api.signing import signing
-from src.web.middleware.security import SecurityHeadersMiddleware
-from src.web.observability.tracing import instrument_app
+from web.api.routes.app import health_check
+from web.api.routes.health import router as health_router
+from web.api.signing import signing
+from web.middleware.security import SecurityHeadersMiddleware
+from web.observability.tracing import instrument_app
 
 # Observability must be configured before the app emits any log line.
 setup_logging()

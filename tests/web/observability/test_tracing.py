@@ -1,6 +1,6 @@
 """Request tracing instruments the FastAPI app at the web boundary."""
 
-from src.web.observability import tracing
+from web.observability import tracing
 
 
 def test_instrument_app_adds_otel_middleware():

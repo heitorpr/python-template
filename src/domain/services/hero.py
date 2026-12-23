@@ -1,9 +1,9 @@
 from uuid import UUID
 
-from src.domain.models import Hero
-from src.domain.models.hero import HeroCreate, HeroUpdate
-from src.domain.ports.unit_of_work import UnitOfWork
-from src.domain.repositories import HeroRepository, TeamRepository
+from domain.models import Hero
+from domain.models.hero import HeroCreate, HeroUpdate
+from domain.ports.unit_of_work import UnitOfWork
+from domain.repositories import HeroRepository, TeamRepository
 
 
 class HeroService:

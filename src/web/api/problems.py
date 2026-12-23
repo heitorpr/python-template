@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 from opentelemetry import trace
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from src.web.schemas.problem import Problem, ProblemError
+from web.schemas.problem import Problem, ProblemError
 
 logger = logging.getLogger(__name__)
 

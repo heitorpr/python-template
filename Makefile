@@ -24,7 +24,7 @@ lint: ## Check format, lint, types, architecture, and API contract
 	uv run ruff format --check .
 	uv run ruff check .
 	uv run pyright
-	PYTHONPATH=. uv run lint-imports
+	PYTHONPATH=src uv run lint-imports
 	$(MAKE) contract-check
 
 lint-fix: ## Auto-fix lint issues and format the code
@@ -49,10 +49,10 @@ audit: ## Scan dependencies for known vulnerabilities (OSV database)
 
 contract: ## Regenerate contracts/openapi.json from the app schema
 	mkdir -p contracts
-	PYTHONPATH=. uv run python tools/export_openapi.py > contracts/openapi.json
+	PYTHONPATH=src uv run python tools/export_openapi.py > contracts/openapi.json
 
 contract-check: ## Fail if contracts/openapi.json is out of date
-	PYTHONPATH=. uv run python tools/export_openapi.py | diff -u - contracts/openapi.json
+	PYTHONPATH=src uv run python tools/export_openapi.py | diff -u - contracts/openapi.json
 
 migrate: ## Apply pending database migrations inside the app container
 	docker compose run --rm app alembic upgrade head

@@ -4,10 +4,10 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel
 
-from src.core.settings import settings
+from core.settings import settings
 
 # Importing the models registers their tables with SQLModel.metadata.
-from src.domain.models import Hero, Team  # noqa: F401
+from domain.models import Hero, Team  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -1,10 +1,10 @@
 import pytest
 
-from src.domain.models import Hero, Team
-from src.domain.models.hero import HeroUpdate
-from src.domain.models.team import TeamUpdate
-from src.domain.repositories.exceptions import NoTeamFound
-from src.domain.services import TeamService
+from domain.models import Hero, Team
+from domain.models.hero import HeroUpdate
+from domain.models.team import TeamUpdate
+from domain.repositories.exceptions import NoTeamFound
+from domain.services import TeamService
 
 
 @pytest.fixture

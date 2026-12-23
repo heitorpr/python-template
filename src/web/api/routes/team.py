@@ -2,12 +2,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from src.domain.models.team import TeamCreate as DomainTeamCreate
-from src.domain.models.team import TeamUpdate as DomainTeamUpdate
-from src.web.api.problems import problem_responses
-from src.web.deps import TeamServiceDep
-from src.web.schemas.hero import HeroPublic
-from src.web.schemas.team import TeamCreate, TeamPublic, TeamUpdate
+from domain.models.team import TeamCreate as DomainTeamCreate
+from domain.models.team import TeamUpdate as DomainTeamUpdate
+from web.api.problems import problem_responses
+from web.deps import TeamServiceDep
+from web.schemas.hero import HeroPublic
+from web.schemas.team import TeamCreate, TeamPublic, TeamUpdate
 
 router = APIRouter()
 

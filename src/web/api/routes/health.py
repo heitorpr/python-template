@@ -9,10 +9,9 @@ import asyncio
 
 from fastapi import APIRouter, Request, status
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
 
-from src.core.db import async_engine
-from src.web.api.problems import problem, problem_responses, title_for
+from core.db import check_database
+from web.api.problems import problem, problem_responses, title_for
 
 router = APIRouter()
 
@@ -20,8 +19,7 @@ READY_TIMEOUT_SECONDS = 3
 
 
 async def _check_database() -> None:
-    async with async_engine.connect() as connection:
-        await connection.execute(text("SELECT 1"))
+    await check_database()
 
 
 @router.get("/live")

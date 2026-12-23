@@ -6,7 +6,7 @@ import logging
 from opentelemetry import trace as otel_trace
 from pythonjsonlogger.json import JsonFormatter
 
-from src.core.observability import logging_setup, sentry_setup
+from core.observability import logging_setup, sentry_setup
 
 
 def test_json_formatter_emits_contract_fields():
@@ -52,7 +52,7 @@ def test_setup_logging_is_idempotent():
 
 def test_setup_sentry_disabled_without_dsn(mocker):
     init = mocker.patch("sentry_sdk.init")
-    mocker.patch("src.core.observability.sentry_setup.settings.sentry_dsn", "")
+    mocker.patch("core.observability.sentry_setup.settings.sentry_dsn", "")
 
     assert sentry_setup.setup_sentry() is False
     assert not sentry_setup.is_enabled()

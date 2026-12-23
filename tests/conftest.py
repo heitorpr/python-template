@@ -7,10 +7,10 @@ from sqlmodel import SQLModel
 from testcontainers.community.postgres import PostgresContainer
 
 # Importing the models registers their tables with SQLModel.metadata.
-from src.domain.models import Hero, Team  # noqa: F401
-from src.domain.models.hero import HeroCreate
-from src.domain.models.team import TeamCreate
-from src.domain.repositories import HeroRepository, TeamRepository
+from domain.models import Hero, Team  # noqa: F401
+from domain.models.hero import HeroCreate
+from domain.models.team import TeamCreate
+from domain.repositories import HeroRepository, TeamRepository
 
 postgres = PostgresContainer("postgres:17.4-bookworm")
 
@@ -53,7 +53,7 @@ def session_local(db_engine):
 
 @pytest.fixture(autouse=True)
 def override_db_dependency(session_local, mocker):
-    mocker.patch("src.web.deps.db.AsyncSessionLocal", session_local)
+    mocker.patch("web.deps.db.AsyncSessionLocal", session_local)
     return mocker
 
 

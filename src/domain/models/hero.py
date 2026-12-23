@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlmodel import Field, SQLModel
 from uuid6 import uuid7
 
-from src.domain.models.errors import DomainError
+from domain.models.errors import DomainError
 
 
 class NoHeroFound(DomainError):

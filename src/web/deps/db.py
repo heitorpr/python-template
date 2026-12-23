@@ -2,7 +2,7 @@ from collections.abc import AsyncGenerator
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core.db import AsyncSessionLocal
+from core.db import AsyncSessionLocal
 
 """Dependency for getting a database session.
 

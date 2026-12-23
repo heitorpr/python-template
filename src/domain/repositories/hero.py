@@ -4,9 +4,9 @@ from sqlalchemy.exc import IntegrityError, NoResultFound
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
-from src.domain.models import Hero, Team
-from src.domain.models.hero import HeroAlreadyExistsError, HeroCreate, HeroUpdate
-from src.domain.repositories.exceptions import NoHeroFound
+from domain.models import Hero, Team
+from domain.models.hero import HeroAlreadyExistsError, HeroCreate, HeroUpdate
+from domain.repositories.exceptions import NoHeroFound
 
 
 class HeroRepository:

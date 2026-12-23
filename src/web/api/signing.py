@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from fastapi import HTTPException, Request
 
-from src.core.settings import settings
+from core.settings import settings
 
 
 async def _signing(request: Request):

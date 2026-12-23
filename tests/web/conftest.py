@@ -7,10 +7,10 @@ from datetime import UTC, datetime
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.core.settings import settings
-from src.web.api.signing import generate_signature
-from src.web.deps import get_db_session
-from src.web.main import app
+from core.settings import settings
+from web.api.signing import generate_signature
+from web.deps import get_db_session
+from web.main import app
 
 
 @pytest.fixture

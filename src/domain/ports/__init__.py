@@ -7,4 +7,4 @@ implementation.
 
 __all__ = ["UnitOfWork"]
 
-from src.domain.ports.unit_of_work import UnitOfWork
+from domain.ports.unit_of_work import UnitOfWork

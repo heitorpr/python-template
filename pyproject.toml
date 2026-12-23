@@ -41,7 +41,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 addopts = "--strict-markers --cov=src --cov-report=term-missing --cov-fail-under=90"
@@ -89,50 +89,63 @@ strict = ["src/domain"]
 reportMissingTypeStubs = false
 
 [tool.importlinter]
-root_packages = ["src"]
+root_packages = ["core", "domain", "web"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "domain must not import transport, schemas, or HTTP clients"
+name = "Core stays free of HTTP transport"
 type = "forbidden"
-source_modules = ["src.domain"]
+source_modules = ["core"]
 forbidden_modules = [
-    "src.core.adapters",
-    "src.web.api",
-    "src.web.schemas",
+    "web",
+    "worker",
+    "cron",
     "fastapi",
     "starlette",
-    "httpx",
+    "uvicorn",
+    "prometheus_fastapi_instrumentator",
 ]
 
 [[tool.importlinter.contracts]]
-name = "web.api must not import repositories or adapters"
+name = "Domain does not depend on transport or adapters"
 type = "forbidden"
-source_modules = ["src.web.api"]
-forbidden_modules = ["src.domain.repositories", "src.core.adapters"]
-# Indirect imports through the composition root (src.web.deps) are the intended wiring path.
+source_modules = ["domain"]
+forbidden_modules = [
+    "web",
+    "worker",
+    "cron",
+    "core.adapters",
+    "fastapi",
+    "starlette",
+    "uvicorn",
+    "httpx",
+    "prometheus_fastapi_instrumentator",
+]
+
+[[tool.importlinter.contracts]]
+name = "Routers do not reach repositories or adapters"
+type = "forbidden"
+source_modules = ["web.api"]
+# Indirect imports through the composition root (web.deps) are the intended wiring path.
 allow_indirect_imports = true
+forbidden_modules = ["domain.repositories", "core.adapters"]
 
 [[tool.importlinter.contracts]]
-name = "schemas must not import core or domain internals"
+name = "HTTP schemas stay a transport contract"
 type = "forbidden"
-source_modules = ["src.web.schemas"]
-forbidden_modules = ["src.core", "src.domain.services", "src.domain.repositories"]
+source_modules = ["web.schemas"]
+forbidden_modules = ["core", "domain.services", "domain.repositories"]
 
 [[tool.importlinter.contracts]]
-name = "domain.services must not import sqlalchemy"
+name = "Services keep the domain clean"
 type = "forbidden"
-source_modules = ["src.domain.services"]
+source_modules = ["domain.services"]
 forbidden_modules = ["sqlalchemy"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "core must not import the HTTP stack or web"
+name = "Routers do not write persistence"
 type = "forbidden"
-source_modules = ["src.core"]
-forbidden_modules = [
-    "fastapi",
-    "starlette",
-    "prometheus_fastapi_instrumentator",
-    "src.web",
-]
+source_modules = ["web.api"]
+forbidden_modules = ["sqlalchemy"]
+allow_indirect_imports = true

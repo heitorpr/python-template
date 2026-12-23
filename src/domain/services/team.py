@@ -1,10 +1,10 @@
 from uuid import UUID
 
-from src.domain.models import Hero, Team
-from src.domain.models.team import TeamCreate, TeamUpdate
-from src.domain.ports.unit_of_work import UnitOfWork
-from src.domain.repositories.hero import HeroRepository
-from src.domain.repositories.team import TeamRepository
+from domain.models import Hero, Team
+from domain.models.team import TeamCreate, TeamUpdate
+from domain.ports.unit_of_work import UnitOfWork
+from domain.repositories.hero import HeroRepository
+from domain.repositories.team import TeamRepository
 
 
 class TeamService:

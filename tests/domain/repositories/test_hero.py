@@ -1,8 +1,8 @@
 import pytest
 
-from src.domain.models.hero import HeroAlreadyExistsError, HeroCreate, HeroUpdate
-from src.domain.repositories.exceptions import NoHeroFound
-from src.domain.repositories.hero import HeroRepository
+from domain.models.hero import HeroAlreadyExistsError, HeroCreate, HeroUpdate
+from domain.repositories.exceptions import NoHeroFound
+from domain.repositories.hero import HeroRepository
 
 
 @pytest.mark.asyncio(loop_scope="session")

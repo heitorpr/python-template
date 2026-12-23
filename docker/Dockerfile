@@ -25,10 +25,10 @@ COPY alembic.ini ./
 
 # The importable package is `src` at the image root, so /app is on the path.
 ENV PATH="/app/.venv/bin:${PATH}"
-ENV PYTHONPATH=/app
+ENV PYTHONPATH=/app/src
 # Off by default so the image runs without a collector; compose sets it to "false".
 ENV OTEL_SDK_DISABLED=true
 
 EXPOSE 8000
 
-CMD ["opentelemetry-instrument", "uvicorn", "src.web.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["opentelemetry-instrument", "uvicorn", "web.main:app", "--host", "0.0.0.0", "--port", "8000"]
