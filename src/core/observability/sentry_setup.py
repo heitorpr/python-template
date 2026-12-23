@@ -6,7 +6,9 @@ what links each Sentry event to the OTel span in Tempo.
 
 import logging
 
+import sentry_sdk
 from opentelemetry import trace
+from sentry_sdk.client import NonRecordingClient
 from sentry_sdk.types import Event, Hint
 
 from core.settings import settings
@@ -28,8 +30,6 @@ def setup_sentry(dsn: str | None = None) -> bool:
         logger.info("Sentry DSN is empty; Sentry is disabled.")
         return False
 
-    import sentry_sdk
-
     # Sentry records errors only; OpenTelemetry owns the traces.
     sentry_sdk.init(dsn=dsn, traces_sample_rate=0.0)
     sentry_sdk.get_global_scope().add_event_processor(_add_trace_id)
@@ -38,8 +38,5 @@ def setup_sentry(dsn: str | None = None) -> bool:
 
 
 def is_enabled() -> bool:
-    from sentry_sdk import get_global_scope
-    from sentry_sdk.client import NonRecordingClient
-
-    client = get_global_scope().client
+    client = sentry_sdk.get_global_scope().client
     return client is not None and not isinstance(client, NonRecordingClient)

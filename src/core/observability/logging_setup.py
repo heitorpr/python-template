@@ -14,7 +14,9 @@ from pythonjsonlogger.json import JsonFormatter
 
 from core.settings import settings
 
-_configured = False
+# Membership (not a bool reassignment) marks that setup ran, so the guard
+# needs no `global` statement; tests reset it with .clear().
+_configured = set()
 
 
 def make_formatter() -> JsonFormatter:
@@ -45,10 +47,9 @@ def _has_json_handler(logger: logging.Logger) -> bool:
 
 def setup_logging(stream: IO[str] = sys.stdout) -> None:
     """Point the root logger at a JSON handler. Idempotent."""
-    global _configured
     if _configured:
         return
-    _configured = True
+    _configured.add(0)
 
     root = logging.getLogger()
     root.setLevel(logging.INFO)

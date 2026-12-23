@@ -1029,7 +1029,7 @@
     },
     "/health/live": {
       "get": {
-        "description": "The process can serve requests. No external checks.",
+        "description": "Confirm the process can serve requests; no external checks.",
         "operationId": "liveness_health_live_get",
         "responses": {
           "200": {
@@ -1052,7 +1052,7 @@
     },
     "/health/ready": {
       "get": {
-        "description": "The server can do its work: its own database answers.",
+        "description": "Confirm the server can do its work: its own database answers.",
         "operationId": "readiness_health_ready_get",
         "responses": {
           "200": {
