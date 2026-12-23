@@ -60,7 +60,6 @@ omit = [
 ]
 
 [tool.ruff]
-# The template pins Python >=3.15; supply-execution pins py314 for its own interpreter.
 line-length = 100
 target-version = "py315"
 src = ["src", "tests"]
@@ -153,8 +152,8 @@ ban-relative-imports = "all"
 # runtime benefit, and they break FastAPI and Pydantic, which resolve
 # annotations at runtime.
 "typing.TYPE_CHECKING".msg = "Import at module level; do not use a TYPE_CHECKING block."
-# Template setting not present in supply-execution: its tests run under
-# pytest, and unittest.mock bypasses the mocker fixture and its auto-reset.
+# Tests use the pytest-mock mocker fixture; unittest.mock bypasses the
+# fixture and its auto-reset.
 "unittest.mock".msg = "Use the pytest-mock mocker fixture."
 
 [tool.ruff.lint.flake8-type-checking]
