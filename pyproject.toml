@@ -99,7 +99,7 @@ source_modules = ["src.domain"]
 forbidden_modules = [
     "src.core.api",
     "src.core.adapters",
-    "src.schemas",
+    "src.web.schemas",
     "fastapi",
     "starlette",
     "httpx",
@@ -116,7 +116,7 @@ allow_indirect_imports = true
 [[tool.importlinter.contracts]]
 name = "schemas must not import core or domain internals"
 type = "forbidden"
-source_modules = ["src.schemas"]
+source_modules = ["src.web.schemas"]
 forbidden_modules = ["src.core", "src.domain.services", "src.domain.repositories"]
 
 [[tool.importlinter.contracts]]

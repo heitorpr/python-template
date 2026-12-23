@@ -6,8 +6,8 @@ from src.core.api.problems import problem_responses
 from src.core.deps import TeamServiceDep
 from src.domain.models.team import TeamCreate as DomainTeamCreate
 from src.domain.models.team import TeamUpdate as DomainTeamUpdate
-from src.schemas.hero import HeroPublic
-from src.schemas.team import TeamCreate, TeamPublic, TeamUpdate
+from src.web.schemas.hero import HeroPublic
+from src.web.schemas.team import TeamCreate, TeamPublic, TeamUpdate
 
 router = APIRouter()
 

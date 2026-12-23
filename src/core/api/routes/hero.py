@@ -6,7 +6,7 @@ from src.core.api.problems import problem_responses
 from src.core.deps import HeroServiceDep
 from src.domain.models.hero import HeroCreate as DomainHeroCreate
 from src.domain.models.hero import HeroUpdate as DomainHeroUpdate
-from src.schemas.hero import HeroCreate, HeroPublic, HeroUpdate
+from src.web.schemas.hero import HeroCreate, HeroPublic, HeroUpdate
 
 router = APIRouter()
 
