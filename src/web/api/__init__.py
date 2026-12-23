@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from .routes import app_router, hero_router, team_router
+from web.api.routes import app_router, hero_router, team_router
 
 api_router = APIRouter()
 api_router.include_router(app_router, tags=["app"])

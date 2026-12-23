@@ -3,6 +3,19 @@ from uuid import UUID
 from sqlmodel import Field, SQLModel
 from uuid6 import uuid7
 
+from domain.models.errors import DomainError
+
+
+class NoTeamFound(DomainError):
+    """Raised when the requested team does not exist."""
+
+
+class TeamAlreadyExistsError(DomainError):
+    """Raised when a team with the same name already exists."""
+
+    def __init__(self) -> None:
+        super().__init__("Team already exists")
+
 
 class TeamBase(SQLModel):
     name: str = Field(title="Team name", index=True, unique=True)

@@ -1,12 +1,13 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
-from sqlalchemy.exc import IntegrityError
+from fastapi import APIRouter, status
 
-from src.domain.models.hero import HeroPublic
-from src.domain.models.team import TeamCreate, TeamPublic, TeamUpdate
-from src.domain.repositories.exceptions import NoTeamFound
-from src.web.deps import TeamServiceDep
+from domain.models.team import TeamCreate as DomainTeamCreate
+from domain.models.team import TeamUpdate as DomainTeamUpdate
+from web.api.problems import problem_responses
+from web.deps import TeamServiceDep
+from web.schemas.hero import HeroPublic
+from web.schemas.team import TeamCreate, TeamPublic, TeamUpdate
 
 router = APIRouter()
 
@@ -18,17 +19,15 @@ router = APIRouter()
     tags=["teams"],
     response_model=TeamPublic,
     status_code=status.HTTP_201_CREATED,
-    responses={
-        status.HTTP_400_BAD_REQUEST: {"description": "Team already exists"},
-    },
+    responses=problem_responses(
+        status.HTTP_409_CONFLICT,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ),
 )
 async def create_team(team_create: TeamCreate, service: TeamServiceDep):
-    try:
-        return await service.create_team(team_create)
-    except IntegrityError as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Team already exists"
-        ) from error
+    team = await service.create_team(DomainTeamCreate(**team_create.model_dump(exclude_unset=True)))
+    return TeamPublic(**team.model_dump())
 
 
 @router.get(
@@ -38,15 +37,15 @@ async def create_team(team_create: TeamCreate, service: TeamServiceDep):
     tags=["teams"],
     response_model=TeamPublic,
     status_code=status.HTTP_200_OK,
-    responses={
-        status.HTTP_404_NOT_FOUND: {"description": "Team not found"},
-    },
+    responses=problem_responses(
+        status.HTTP_404_NOT_FOUND,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ),
 )
 async def get_team(uuid: UUID, service: TeamServiceDep):
-    try:
-        return await service.get_team(uuid)
-    except NoTeamFound as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    team = await service.get_team(uuid)
+    return TeamPublic(**team.model_dump())
 
 
 @router.put(
@@ -56,15 +55,17 @@ async def get_team(uuid: UUID, service: TeamServiceDep):
     tags=["teams"],
     response_model=TeamPublic,
     status_code=status.HTTP_200_OK,
-    responses={
-        status.HTTP_404_NOT_FOUND: {"description": "Team not found"},
-    },
+    responses=problem_responses(
+        status.HTTP_404_NOT_FOUND,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ),
 )
 async def update_team(uuid: UUID, team_update: TeamUpdate, service: TeamServiceDep):
-    try:
-        return await service.update_team(uuid, team_update)
-    except NoTeamFound as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    team = await service.update_team(
+        uuid, DomainTeamUpdate(**team_update.model_dump(exclude_unset=True))
+    )
+    return TeamPublic(**team.model_dump())
 
 
 @router.delete(
@@ -73,15 +74,14 @@ async def update_team(uuid: UUID, team_update: TeamUpdate, service: TeamServiceD
     description="Delete a team using the uuid",
     tags=["teams"],
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={
-        status.HTTP_404_NOT_FOUND: {"description": "Team not found"},
-    },
+    responses=problem_responses(
+        status.HTTP_404_NOT_FOUND,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ),
 )
 async def delete_team(uuid: UUID, service: TeamServiceDep):
-    try:
-        return await service.delete_team(uuid)
-    except NoTeamFound as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    return await service.delete_team(uuid)
 
 
 @router.get(
@@ -91,12 +91,12 @@ async def delete_team(uuid: UUID, service: TeamServiceDep):
     tags=["teams"],
     response_model=list[HeroPublic],
     status_code=status.HTTP_200_OK,
-    responses={
-        status.HTTP_404_NOT_FOUND: {"description": "Team not found"},
-    },
+    responses=problem_responses(
+        status.HTTP_404_NOT_FOUND,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ),
 )
 async def get_team_heroes(uuid: UUID, service: TeamServiceDep):
-    try:
-        return await service.get_heroes(uuid)
-    except NoTeamFound as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    heroes = await service.get_heroes(uuid)
+    return [HeroPublic(**hero.model_dump()) for hero in heroes]

@@ -1,6 +1,10 @@
-class NoHeroFound(Exception):
-    """Exception raised when a hero is not found in the repository."""
+"""Not-found errors of the repositories.
 
+The errors are defined next to their aggregate, in ``domain.models``;
+they are re-exported here so callers can import them from one stable path.
+"""
 
-class NoTeamFound(Exception):
-    """Exception raised when a team is not found in the repository."""
+from domain.models.hero import NoHeroFound
+from domain.models.team import NoTeamFound
+
+__all__ = ["NoHeroFound", "NoTeamFound"]

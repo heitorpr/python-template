@@ -4,8 +4,8 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from src.core.settings import settings
-from src.web.api.signing import generate_signature, signing
+from core.settings import settings
+from web.api.signing import generate_signature, signing
 
 
 async def create_request(method, body, timestamp: str, signature, content_type="application/json"):

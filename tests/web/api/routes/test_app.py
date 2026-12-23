@@ -1,8 +1,8 @@
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.web.deps import get_db_session
-from src.web.main import app
+from web.deps import get_db_session
+from web.main import app
 
 
 @pytest.mark.asyncio(loop_scope="session")

@@ -1,11 +1,12 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
-from sqlalchemy.exc import IntegrityError
+from fastapi import APIRouter, status
 
-from src.domain.models.hero import HeroCreate, HeroPublic, HeroUpdate
-from src.domain.repositories.exceptions import NoHeroFound, NoTeamFound
-from src.web.deps import HeroServiceDep
+from domain.models.hero import HeroCreate as DomainHeroCreate
+from domain.models.hero import HeroUpdate as DomainHeroUpdate
+from web.api.problems import problem_responses
+from web.deps import HeroServiceDep
+from web.schemas.hero import HeroCreate, HeroPublic, HeroUpdate
 
 router = APIRouter()
 
@@ -17,20 +18,16 @@ router = APIRouter()
     tags=["heroes"],
     response_model=HeroPublic,
     status_code=status.HTTP_201_CREATED,
-    responses={
-        status.HTTP_400_BAD_REQUEST: {"description": "Hero already exists"},
-        status.HTTP_404_NOT_FOUND: {"description": "Team not found"},
-    },
+    responses=problem_responses(
+        status.HTTP_404_NOT_FOUND,
+        status.HTTP_409_CONFLICT,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ),
 )
 async def create_hero(hero_create: HeroCreate, service: HeroServiceDep):
-    try:
-        return await service.create_hero(hero_create)
-    except IntegrityError as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Hero already exists"
-        ) from error
-    except NoTeamFound as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    hero = await service.create_hero(DomainHeroCreate(**hero_create.model_dump(exclude_unset=True)))
+    return HeroPublic(**hero.model_dump())
 
 
 @router.get(
@@ -40,15 +37,15 @@ async def create_hero(hero_create: HeroCreate, service: HeroServiceDep):
     tags=["heroes"],
     response_model=HeroPublic,
     status_code=status.HTTP_200_OK,
-    responses={
-        status.HTTP_404_NOT_FOUND: {"description": "Hero not found"},
-    },
+    responses=problem_responses(
+        status.HTTP_404_NOT_FOUND,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ),
 )
 async def get_hero(uuid: UUID, service: HeroServiceDep):
-    try:
-        return await service.get_hero(uuid)
-    except NoHeroFound as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    hero = await service.get_hero(uuid)
+    return HeroPublic(**hero.model_dump())
 
 
 @router.put(
@@ -58,20 +55,18 @@ async def get_hero(uuid: UUID, service: HeroServiceDep):
     tags=["heroes"],
     response_model=HeroPublic,
     status_code=status.HTTP_200_OK,
-    responses={
-        status.HTTP_400_BAD_REQUEST: {"description": "Hero already exists"},
-        status.HTTP_404_NOT_FOUND: {"description": "Hero not found"},
-    },
+    responses=problem_responses(
+        status.HTTP_404_NOT_FOUND,
+        status.HTTP_409_CONFLICT,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ),
 )
 async def update_hero(uuid: UUID, hero_update: HeroUpdate, service: HeroServiceDep):
-    try:
-        return await service.update_hero(uuid, hero_update)
-    except IntegrityError as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Hero already exists"
-        ) from error
-    except (NoHeroFound, NoTeamFound) as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    hero = await service.update_hero(
+        uuid, DomainHeroUpdate(**hero_update.model_dump(exclude_unset=True))
+    )
+    return HeroPublic(**hero.model_dump())
 
 
 @router.delete(
@@ -80,12 +75,11 @@ async def update_hero(uuid: UUID, hero_update: HeroUpdate, service: HeroServiceD
     description="Delete a hero using the uuid",
     tags=["heroes"],
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={
-        status.HTTP_404_NOT_FOUND: {"description": "Hero not found"},
-    },
+    responses=problem_responses(
+        status.HTTP_404_NOT_FOUND,
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ),
 )
 async def delete_hero(uuid: UUID, service: HeroServiceDep):
-    try:
-        await service.delete_hero(uuid)
-    except NoHeroFound as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    await service.delete_hero(uuid)

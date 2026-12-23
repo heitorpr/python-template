@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-lint:
+    name: Lint, tests, architecture, contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run lint and architecture checks
+        run: make lint
+
+      - name: Run tests (Postgres via Testcontainers)
+        run: make test
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Scan lockfile for known vulnerabilities
+        run: make audit
+
+  contract-break:
+    name: Contract breaking changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install oasdiff
+        run: |
+          curl -fL https://github.com/tufin/oasdiff/releases/download/v1.46.0/oasdiff_1.46.0_linux_amd64.tar.gz | tar xz
+          install -m 755 oasdiff /usr/local/bin/oasdiff
+
+      - name: Compare against the base branch contract
+        run: |
+          git fetch origin ${{ github.base_ref }} --depth=1
+          if git cat-file -e "origin/${{ github.base_ref }}:contracts/openapi.json"; then
+            git show "origin/${{ github.base_ref }}:contracts/openapi.json" > contracts/base.json
+            oasdiff breaking --fail-on ERR contracts/base.json contracts/openapi.json
+          else
+            echo "Base branch has no contract yet; nothing to compare against."
+          fi

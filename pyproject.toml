@@ -15,12 +15,19 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.1.10",
     "sqlmodel>=0.0.51",
     "uuid6>=2025.0.1",
+    "opentelemetry-distro",
+    "opentelemetry-exporter-otlp",
+    "opentelemetry-instrumentation-fastapi",
+    "opentelemetry-instrumentation-httpx",
+    "opentelemetry-instrumentation-logging",
+    "opentelemetry-instrumentation-sqlalchemy",
+    "opentelemetry-instrumentation-asyncpg",
+    "sentry-sdk",
+    "python-json-logger",
 ]
 
 [dependency-groups]
 dev = [
-    "faker>=40.83.0",
-    "locust>=2.48.0",
     "pre-commit>=4.7.0",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
@@ -29,26 +36,109 @@ dev = [
     "pytest-mock>=3.17.0",
     "ruff>=0.17.8",
     "testcontainers[postgres]>=4.15.0",
+    "import-linter",
 ]
 
 [tool.pytest.ini_options]
-pythonpath = "src"
+testpaths = ["tests"]
+pythonpath = ["src"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
-addopts = "--cov=src --cov-report=term-missing --cov-report=xml --cov-fail-under=90"
-testpaths = ["tests"]
+addopts = "--strict-markers --cov=src --cov-report=term-missing --cov-fail-under=90"
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true
+# Omissions require a comment stating why the code cannot be tested in a useful way.
+omit = [
+    # Structural Protocol: it only declares the commit/rollback contract, its
+    # body has no runtime behavior to exercise; conformance is checked by pyright.
+    "src/domain/ports/unit_of_work.py",
+]
 
 [tool.ruff]
-# Set the maximum line length to 99.
-line-length = 99
+line-length = 100
 
 [tool.ruff.lint]
-extend-select = ["E501"]
+select = ["E", "W", "F", "I", "N", "B", "UP", "S", "SIM", "C4", "PT", "ASYNC", "TID", "T20", "RUF"]
 
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI's `Depends` in parameter defaults is the idiomatic dependency-injection pattern.
 extend-immutable-calls = ["fastapi.Depends"]
 
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+banned-api = { "unittest.mock" = { msg = "Use the pytest-mock mocker fixture." } }
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert by design (S101); bandit's hardcoded-credential heuristics fire on
+# dummy fixture values (e.g. a hero's "secret_name" field), not real secrets (S105/S106).
+"tests/**" = ["S101", "S105", "S106"]
+# Exception names are pinned by the existing test suite and public contract.
+"src/domain/models/hero.py" = ["N818"]
+"src/domain/models/team.py" = ["N818"]
+
 [tool.pyright]
-reportMissingImports = "error"
+include = ["src", "tests"]
+extraPaths = ["src"]
+typeCheckingMode = "standard"
+strict = ["src/domain"]
 reportMissingTypeStubs = false
+
+[tool.importlinter]
+root_packages = ["core", "domain", "web"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Core stays free of HTTP transport"
+type = "forbidden"
+source_modules = ["core"]
+forbidden_modules = [
+    "web",
+    "worker",
+    "cron",
+    "fastapi",
+    "starlette",
+    "uvicorn",
+    "prometheus_fastapi_instrumentator",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain does not depend on transport or adapters"
+type = "forbidden"
+source_modules = ["domain"]
+forbidden_modules = [
+    "web",
+    "worker",
+    "cron",
+    "core.adapters",
+    "fastapi",
+    "starlette",
+    "uvicorn",
+    "httpx",
+    "prometheus_fastapi_instrumentator",
+]
+
+[[tool.importlinter.contracts]]
+name = "Routers do not reach repositories or adapters"
+type = "forbidden"
+source_modules = ["web.api"]
+# Indirect imports through the composition root (web.deps) are the intended wiring path.
+allow_indirect_imports = true
+forbidden_modules = ["domain.repositories", "core.adapters"]
+
+[[tool.importlinter.contracts]]
+name = "HTTP schemas stay a transport contract"
+type = "forbidden"
+source_modules = ["web.schemas"]
+forbidden_modules = ["core", "domain.services", "domain.repositories"]
+
+[[tool.importlinter.contracts]]
+name = "Services use the unit of work port, not SQLAlchemy"
+type = "forbidden"
+source_modules = ["domain.services"]
+forbidden_modules = ["sqlalchemy"]
+allow_indirect_imports = true

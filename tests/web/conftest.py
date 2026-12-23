@@ -1,20 +1,46 @@
+"""Fixtures shared by the HTTP-layer tests."""
+
 import json
+import re
 from datetime import UTC, datetime
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.core.settings import settings
-from src.web.api.signing import generate_signature
-from src.web.deps import get_db_session
-from src.web.main import app
+from core.settings import settings
+from web.api.signing import generate_signature
+from web.deps import get_db_session
+from web.main import app
+
+
+@pytest.fixture
+def assert_problem():
+    def _assert_problem(response, status_code: int, title: str, detail: str, instance: str):
+        assert response.status_code == status_code
+        assert response.headers["content-type"] == "application/problem+json"
+
+        body = response.json()
+
+        assert body["type"] == "about:blank"
+        assert body["title"] == title
+        assert body["status"] == status_code
+        assert body["detail"] == detail
+        assert body["instance"] == instance
+        assert re.fullmatch(r"[0-9a-f]{32}", body["trace_id"])
+
+    return _assert_problem
+
 
 # Setup fixtures
 
 
 @pytest.fixture
 async def client():
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+    # FastAPI 1.x runs 5xx handlers in the outermost ServerErrorMiddleware, which always
+    # re-raises after sending the response (the server logs it). Production clients still
+    # receive the problem body, so tests must do the same instead of seeing the raise.
+    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield client
         await client.aclose()
 
@@ -29,7 +55,7 @@ async def override_db_session(db_session):
     app.dependency_overrides.clear()
 
 
-@pytest.fixture()
+@pytest.fixture
 def auth_headers():
     def _auth_headers(method: str, body: dict):
         timestamp = str(datetime.now(UTC).timestamp() * 1000)

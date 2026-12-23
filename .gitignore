@@ -15,5 +15,11 @@ htmlcov/
 # Virtual environments
 .venv
 
+# Secrets
+.env
+
 # ruff files
 .ruff_cache
+
+# Downloaded tool binaries (make audit)
+.tools/

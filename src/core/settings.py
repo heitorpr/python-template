@@ -2,6 +2,11 @@ from pydantic import Field, PostgresDsn, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def _required_secret(env_var: str) -> str:
+    """Secrets have no in-code default: a missing or empty value fails startup."""
+    raise RuntimeError(f"{env_var} is required but not set; provide it via the environment")
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -18,12 +23,21 @@ class Settings(BaseSettings):
     db_name: str = Field(default="app", title="Database name")
     db_host: str = Field(default="localhost", title="Database host")
     db_port: int = Field(default=5432, title="Database port")
-    db_password: str = Field(default="password", title="Database password")
+    db_password: str = Field(
+        default_factory=lambda: _required_secret("APP_DB_PASSWORD"),
+        title="Database password",
+    )
     db_pool_size: int = Field(default=10, title="Database pool size")
 
     # Api
     timestamp_signing_threshold: int = Field(default=120000, title="Timestamp signing threshold")
-    secret_key: str = Field(default="secret", title="Secret key for signing")
+    secret_key: str = Field(
+        default_factory=lambda: _required_secret("APP_SECRET_KEY"),
+        title="Secret key for signing",
+    )
+
+    # Observability
+    sentry_dsn: str = Field(default="", title="Sentry DSN; empty disables Sentry")
 
     # App
     debug: bool = Field(default=True, title="Debug mode")
