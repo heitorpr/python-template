@@ -8,7 +8,6 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.core.db import async_engine
-from src.core.middleware.security import SecurityHeadersMiddleware
 from src.core.observability.logging_setup import setup_logging
 from src.core.observability.sentry_setup import setup_sentry
 from src.core.observability.tracing import instrument_app
@@ -26,6 +25,7 @@ from src.web.api.problems import (
 from src.web.api.routes.app import health_check
 from src.web.api.routes.health import router as health_router
 from src.web.api.signing import signing
+from src.web.middleware.security import SecurityHeadersMiddleware
 
 # Observability must be configured before the app emits any log line.
 setup_logging()
