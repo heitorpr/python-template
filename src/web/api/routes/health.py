@@ -26,7 +26,7 @@ async def _check_database() -> None:
 
 @router.get("/live")
 async def liveness() -> dict[str, str]:
-    """The process can serve requests. No external checks."""
+    """Confirm the process can serve requests; no external checks."""
     return {"status": "ok"}
 
 
@@ -35,10 +35,10 @@ async def liveness() -> dict[str, str]:
     responses=problem_responses(status.HTTP_503_SERVICE_UNAVAILABLE),
 )
 async def readiness(request: Request) -> JSONResponse:
-    """The server can do its work: its own database answers."""
+    """Confirm the server can do its work: its own database answers."""
     try:
         await asyncio.wait_for(_check_database(), timeout=READY_TIMEOUT_SECONDS)
-    except Exception:
+    except Exception:  # noqa: BLE001 — readiness maps every failure to 503; a narrower catch would leak some as 500s
         return problem(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             title_for(status.HTTP_503_SERVICE_UNAVAILABLE),

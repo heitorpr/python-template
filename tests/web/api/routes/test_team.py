@@ -31,8 +31,7 @@ def team_service_without_unit_of_work(team_repository, hero_repository):
 
 @pytest.fixture
 async def hero_with_team(hero, team, hero_repository):
-    updated_hero = await hero_repository.update(hero, HeroUpdate(team_uuid=team.uuid), team=team)
-    return updated_hero
+    return await hero_repository.update(hero, HeroUpdate(team_uuid=team.uuid), team=team)
 
 
 @pytest.mark.asyncio(loop_scope="session")

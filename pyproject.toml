@@ -61,9 +61,83 @@ omit = [
 
 [tool.ruff]
 line-length = 100
+target-version = "py315"
+src = ["src", "tests"]
+exclude = [
+    ".venv",
+    "venv",
+    "/tools",  # local tooling (OpenAPI export, k6); not src/
+]
 
+# Typing is enforced by pyright (see pyrightconfig.json), so ruff carries no
+# annotation rules (ANN). Everything selected here catches runtime bugs,
+# security issues, or style the formatter cannot fix.
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "N", "B", "UP", "S", "SIM", "C4", "PT", "ASYNC", "TID", "T20", "RUF"]
+select = [
+    "A",      # flake8-builtins — shadowing builtins
+    "ASYNC",  # flake8-async — blocking calls inside async defs
+    "B",      # flake8-bugbear — likely bugs
+    "BLE",    # flake8-blind-except — bare `except Exception`
+    "C4",     # flake8-comprehensions
+    "C90",    # mccabe — complexity ceiling
+    "D",      # pydocstyle — style of the docstrings that exist
+    "DTZ",    # flake8-datetimez — naive datetime usage
+    "E",      # pycodestyle errors
+    "ERA",    # eradicate — commented-out code
+    "EXE",    # flake8-executable
+    "F",      # pyflakes
+    "G",      # flake8-logging-format — no f-strings in log calls
+    "I",      # isort
+    "ICN",    # flake8-import-conventions
+    "ISC",    # flake8-implicit-str-concat
+    "LOG",    # flake8-logging
+    "N",      # pep8-naming
+    "PIE",    # flake8-pie
+    "PLC",    # pylint conventions
+    "PLE",    # pylint errors
+    "PLW",    # pylint warnings
+    "PTH",    # flake8-use-pathlib
+    "Q",      # flake8-quotes
+    "RET",    # flake8-return
+    "RUF",    # ruff-specific
+    "S",      # flake8-bandit — security
+    "SIM",    # flake8-simplify
+    "T10",    # flake8-debugger — leftover breakpoints
+    "T20",    # flake8-print — no print() for observability
+    "TC",     # flake8-type-checking
+    "TID",    # flake8-tidy-imports
+    "UP",     # pyupgrade
+    "W",      # pycodestyle warnings
+    "YTT",    # flake8-2020
+]
+ignore = [
+    # D1xx (missing docstring) is judgment, not a gate: ORM models and Pydantic
+    # schemas are declarative shapes that a docstring would only restate. The
+    # remaining D rules still enforce the style of docstrings that do exist.
+    "D100",   # module
+    "D101",   # public class
+    "D102",   # public method
+    "D103",   # public function
+    "D104",   # package
+    "D105",   # magic method
+    "D106",   # nested class
+    "D107",   # __init__ — the class docstring covers it
+    "D203",   # conflicts with D211 (ruff-format picks D211)
+    "D213",   # conflicts with D212 (ruff-format picks D212)
+    "ISC001", # conflicts with ruff-format
+    # Moving imports into TYPE_CHECKING breaks FastAPI and Pydantic, which
+    # resolve annotations at runtime to build validators and dependencies.
+    # The correctness rules in this group (TC004/TC005/TC006) stay enabled.
+    "TC001",  # first-party import only used for typing
+    "TC002",  # third-party import only used for typing
+    "TC003",  # stdlib import only used for typing
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
 
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI's `Depends` in parameter defaults is the idiomatic dependency-injection pattern.
@@ -71,12 +145,32 @@ extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
-banned-api = { "unittest.mock" = { msg = "Use the pytest-mock mocker fixture." } }
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+# This project keeps every import in the normal import list. Deferred
+# type-only imports split a module's dependencies across two places for no
+# runtime benefit, and they break FastAPI and Pydantic, which resolve
+# annotations at runtime.
+"typing.TYPE_CHECKING".msg = "Import at module level; do not use a TYPE_CHECKING block."
+# Tests use the pytest-mock mocker fixture; unittest.mock bypasses the
+# fixture and its auto-reset.
+"unittest.mock".msg = "Use the pytest-mock mocker fixture."
+
+[tool.ruff.lint.flake8-type-checking]
+# Belt and braces: even with TC001-TC003 off, never move imports these classes
+# and decorators need at runtime.
+runtime-evaluated-base-classes = [
+    "pydantic.BaseModel",
+    "pydantic_settings.BaseSettings",
+    "sqlmodel.SQLModel",
+]
+runtime-evaluated-decorators = ["dataclasses.dataclass"]
 
 [tool.ruff.lint.per-file-ignores]
-# Tests assert by design (S101); bandit's hardcoded-credential heuristics fire on
-# dummy fixture values (e.g. a hero's "secret_name" field), not real secrets (S105/S106).
-"tests/**" = ["S101", "S105", "S106"]
+# Tests: asserts are the point, and fixture values are not real credentials.
+"tests/**/*.py" = ["S101", "S105", "S106"]
+# Alembic owns this file's structure; revision module names are not snake_case.
+"src/core/alembic/**/*.py" = ["N999", "ERA001", "PLC0415"]
 # Exception names are pinned by the existing test suite and public contract.
 "src/domain/models/hero.py" = ["N818"]
 "src/domain/models/team.py" = ["N818"]

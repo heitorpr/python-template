@@ -1,9 +1,11 @@
 import { check } from 'k6';
-import { HmacSHA256 } from 'k6/crypto';
+import crypto from 'k6/crypto';
 import http from 'k6/http';
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8000';
 const SECRET_KEY = __ENV.APP_SECRET_KEY;
+// Per-run prefix so hero names stay unique across runs (secret_name is unique in the app).
+const RUN_ID = Date.now();
 
 export const options = {
   vus: 10,
@@ -12,22 +14,22 @@ export const options = {
 
 // Mirrors src/web/api/signing.py: HMAC-SHA256 hexdigest of "{method}|{body}|{timestamp}".
 function sign(method, body, timestamp) {
-  const hmac = new HmacSHA256(SECRET_KEY);
-  hmac.update(`${method}|${body}|${timestamp}`);
-  return hmac.hexdigest();
+  return crypto.hmac('sha256', SECRET_KEY, `${method}|${body}|${timestamp}`, 'hex');
 }
 
 function authHeaders(method, body) {
   const timestamp = String(Date.now());
   return {
-    'x-signature': sign(method, body, timestamp),
-    'x-timestamp': timestamp,
-    'Content-Type': 'application/json',
+    headers: {
+      'x-signature': sign(method, body, timestamp),
+      'x-timestamp': timestamp,
+      'Content-Type': 'application/json',
+    },
   };
 }
 
 export default function () {
-  const name = `Hero ${__VU}-${__ITER}`;
+  const name = `Hero ${RUN_ID}-${__VU}-${__ITER}`;
 
   // Birth
   const createBody = JSON.stringify({
@@ -47,7 +49,7 @@ export default function () {
   }
 
   // Life
-  const getRes = http.get(`${BASE_URL}/api/heroes/${heroId}`, null, authHeaders('GET', ''));
+  const getRes = http.get(`${BASE_URL}/api/heroes/${heroId}`, authHeaders('GET', ''));
   check(getRes, {
     'get: status 200': (r) => r.status === 200,
     'get: same hero': (r) => r.json('uuid') === heroId,

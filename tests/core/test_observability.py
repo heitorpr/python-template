@@ -36,7 +36,7 @@ def test_json_formatter_renames_otel_ids_to_trace_fields():
 
 
 def test_setup_logging_is_idempotent():
-    logging_setup._configured = False
+    logging_setup._configured.clear()
     root = logging.getLogger()
 
     logging_setup.setup_logging()

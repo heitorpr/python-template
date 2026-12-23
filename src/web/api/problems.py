@@ -42,7 +42,7 @@ _PROBLEM_DESCRIPTIONS: dict[int, str] = {
 
 
 def title_for(status_code: int) -> str:
-    """The RFC 7807 title for a status code."""
+    """Return the RFC 7807 title for a status code."""
     return _TITLES.get(status_code, "Error")
 
 
@@ -55,7 +55,7 @@ def problem_responses(*status_codes: int) -> dict[int | str, dict[str, Any]]:
 
 
 def _field_name(loc: list[str | int]) -> str:
-    """The field name from a validation error location, without the top-level part."""
+    """Return the field name from a validation error location, without the top-level part."""
     parts = [str(part) for part in loc if isinstance(part, str)]
     if parts and parts[0] in {"body", "path", "query", "header", "cookie"}:
         parts = parts[1:]
@@ -63,7 +63,7 @@ def _field_name(loc: list[str | int]) -> str:
 
 
 def current_trace_id() -> str:
-    """The OpenTelemetry trace id of the active span, 32 lowercase hex chars."""
+    """Return the OpenTelemetry trace id of the active span, 32 lowercase hex chars."""
     context = trace.get_current_span().get_span_context()
     return format(context.trace_id, "032x")
 
@@ -89,17 +89,17 @@ def problem(
 
 
 async def handle_not_found(request: Request, exc: Exception) -> JSONResponse:
-    """Registered for NoHeroFound / NoTeamFound."""
+    """Handle NoHeroFound / NoTeamFound."""
     return problem(404, title_for(404), str(exc), request)
 
 
 async def handle_conflict(request: Request, exc: Exception) -> JSONResponse:
-    """Registered for DomainError subclasses."""
+    """Handle DomainError subclasses."""
     return problem(409, title_for(409), str(exc), request)
 
 
 async def handle_validation(request: Request, exc: Exception) -> JSONResponse:
-    """Registered for RequestValidationError."""
+    """Handle RequestValidationError."""
     if not isinstance(exc, RequestValidationError):
         return problem(500, title_for(500), "An unexpected error occurred.", request)
     errors = [
@@ -110,7 +110,7 @@ async def handle_validation(request: Request, exc: Exception) -> JSONResponse:
 
 
 async def handle_http_error(request: Request, exc: Exception) -> JSONResponse:
-    """Registered for HTTPException; also used by the signing middleware."""
+    """Handle HTTPException; also used by the signing middleware."""
     if not isinstance(exc, StarletteHTTPException):
         return problem(500, title_for(500), "An unexpected error occurred.", request)
     detail = str(exc.detail) if exc.detail is not None else title_for(exc.status_code)
@@ -119,5 +119,5 @@ async def handle_http_error(request: Request, exc: Exception) -> JSONResponse:
 
 async def handle_unexpected(request: Request, exc: Exception) -> JSONResponse:
     """5xx responses never carry the internal message; it is logged instead."""
-    logger.exception("Unhandled exception: %s", exc)
+    logger.error("Unhandled exception: %s", exc, exc_info=exc)
     return problem(500, title_for(500), "An unexpected error occurred.", request)
