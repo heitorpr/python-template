@@ -53,7 +53,7 @@ def session_local(db_engine):
 
 @pytest.fixture(autouse=True)
 def override_db_dependency(session_local, mocker):
-    mocker.patch("src.core.deps.db.AsyncSessionLocal", session_local)
+    mocker.patch("src.web.deps.db.AsyncSessionLocal", session_local)
     return mocker
 
 

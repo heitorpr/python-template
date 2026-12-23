@@ -110,7 +110,7 @@ name = "web.api must not import repositories or adapters"
 type = "forbidden"
 source_modules = ["src.web.api"]
 forbidden_modules = ["src.domain.repositories", "src.core.adapters"]
-# Indirect imports through the composition root (src.core.deps) are the intended wiring path.
+# Indirect imports through the composition root (src.web.deps) are the intended wiring path.
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

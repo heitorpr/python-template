@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from sqlmodel import select
 
-from src.core.deps import SessionDep
+from src.web.deps import SessionDep
 
 router = APIRouter()
 

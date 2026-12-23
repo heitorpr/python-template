@@ -4,9 +4,9 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.ext.asyncio.engine import AsyncEngine
 
-from src.core.deps.db import get_db_session
-from src.core.deps.services import get_hero_service, get_team_service
 from src.domain.repositories import HeroRepository, TeamRepository
+from src.web.deps.db import get_db_session
+from src.web.deps.services import get_hero_service, get_team_service
 
 
 async def test_get_db_session(db_url: str):
@@ -31,7 +31,7 @@ async def test_get_db_session(db_url: str):
 
 async def test_get_db_session_rolls_back_when_the_use_case_fails(mocker):
     mock_session = mocker.AsyncMock()
-    mocker.patch("src.core.deps.db.AsyncSessionLocal", return_value=mock_session)
+    mocker.patch("src.web.deps.db.AsyncSessionLocal", return_value=mock_session)
 
     mock_session.__aenter__.return_value = mock_session
     mock_session.__aexit__.return_value = None
