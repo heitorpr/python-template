@@ -4,7 +4,7 @@ from src.domain.models import Hero, Team
 from src.domain.models.hero import HeroUpdate
 from src.domain.models.team import TeamUpdate
 from src.domain.repositories.exceptions import NoTeamFound
-from src.web.services import TeamService
+from src.domain.services import TeamService
 
 
 @pytest.fixture

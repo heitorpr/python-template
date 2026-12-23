@@ -3,7 +3,7 @@ import pytest
 from src.domain.models import Hero
 from src.domain.models.hero import HeroUpdate
 from src.domain.repositories.exceptions import NoHeroFound
-from src.web.services import HeroService
+from src.domain.services import HeroService
 
 
 @pytest.fixture

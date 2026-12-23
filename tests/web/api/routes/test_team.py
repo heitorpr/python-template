@@ -5,9 +5,9 @@ from uuid6 import uuid7
 from src.domain.models.hero import HeroUpdate
 from src.domain.models.team import TeamAlreadyExistsError, TeamPublic, TeamUpdate
 from src.domain.repositories.exceptions import NoTeamFound
+from src.domain.services import TeamService
 from src.web.deps.services import get_team_service
 from src.web.main import app
-from src.web.services import TeamService
 
 
 @pytest.fixture(autouse=True)

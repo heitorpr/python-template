@@ -5,9 +5,9 @@ from fastapi import status
 from fastapi.testclient import TestClient
 from uuid6 import uuid7
 
+from src.domain.services import HeroService
 from src.web.deps.services import get_hero_service
 from src.web.main import app
-from src.web.services import HeroService
 
 
 def test_api_router_included(auth_headers):

@@ -1,4 +1,4 @@
-"""JSON logging, tracing and Sentry wiring follow the observability rules."""
+"""JSON logging and Sentry wiring follow the observability rules."""
 
 import json
 import logging
