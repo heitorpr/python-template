@@ -10,7 +10,7 @@ export const options = {
   duration: '30s',
 };
 
-// Mirrors src/core/api/signing.py: HMAC-SHA256 hexdigest of "{method}|{body}|{timestamp}".
+// Mirrors src/web/api/signing.py: HMAC-SHA256 hexdigest of "{method}|{body}|{timestamp}".
 function sign(method, body, timestamp) {
   const hmac = new HmacSHA256(SECRET_KEY);
   hmac.update(`${method}|${body}|${timestamp}`);
